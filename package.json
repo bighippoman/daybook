@@ -1,0 +1,13 @@
+{
+  "name": "daybook-workflows",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser-based invoice review, support triage and editorial checks with local text classification and human approval.",
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node --test test/*.test.cjs microsoft/*.test.cjs",
+    "build:workflows": "node workflow/build.cjs",
+    "test:n8n": "node workflow/check-native.cjs"
+  },
+  "engines": { "node": ">=24" }
+}

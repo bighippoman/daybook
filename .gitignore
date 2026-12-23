@@ -1,0 +1,15 @@
+.DS_Store
+.lab/
+.env
+.env.*
+node_modules/
+.playwright-*/
+Daybook.html
+qa/*.log
+qa/*.csv
+qa/*.png
+qa/packet.json
+*.pdf
+*.docx
+*.eml
+*.zip

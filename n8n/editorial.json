@@ -1,0 +1,192 @@
+{
+  "name": "Daybook / Editorial checks",
+  "nodes": [
+    {
+      "id": "6a097c1f-184c-42fc-a709-8acec2a3d940",
+      "name": "Start sample",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "c7680d6a-5834-49fd-b6c2-00f0aff7d9fe",
+      "name": "Load fictional records",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        248,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Replace this array with your own synthetic text to test another case.\nconst batch = [\n  {\n    \"id\": \"quayfern\",\n    \"text\": \"[Source]\\nCompany: Quayfern Ferries\\nHeadline: Quayfern Ferries adds evening sailings on its island route\\nApproved byline: Business desk\\nLink: https://quayfern.example/news/evening-crossings\\nFact: Quayfern Ferries said it will increase weekday crossings from 12 to 16 on 8 June.\\nFact: The last ferry will leave the island at 9 pm. Weekend services will stay the same.\\nSpeaker: Ari Bell, operations manager at Quayfern Ferries\\nQuote: The extra sailings are for passengers who work late.\\n\\n[Draft]\\nHeadline: Quayfern Ferries adds evening sailings on its island route\\nByline: Business desk\\n\\nQuayfern Ferries said it will increase weekday crossings from 12 to 18 on 8 June.\\n\\nThe last ferry will leave the island at 9 pm. Weekend services will stay the same.\\n\\nAri Bell, operations manager at Quayfern Ferries said, “The extra sailings are for passengers who work late. Tickets will cost less.”\\n\\nSource: https://quayfern.example/news/evening-crossings\"\n  },\n  {\n    \"id\": \"latchgrove\",\n    \"text\": \"[Source]\\nCompany: Latchgrove Software\\nHeadline: Latchgrove Software adds time limits to guest access\\nApproved byline: Business desk\\nLink: https://latchgrove.example/news/workspace-permissions\\nFact: Latchgrove Software said its customers can now set expiry dates for guest access to shared workspaces.\\nFact: The update lets account owners review active permissions and remove guests from individual projects.\\nSpeaker: Dev Lane, product lead at Latchgrove Software\\nQuote: A contractor can be given access for the length of a project.\\n\\n[Draft]\\nHeadline: Latchgrove Software adds time limits to guest access\\nByline: Business desk\\n\\nLatchgrove Software said its customers can now set expiry dates for guest access to shared workspaces.\\n\\nThe update lets account owners review active permissions and remove guests from individual projects.\\n\\nDev Lane, product lead at Latchgrove Software said, “A contractor can be given access for the length of a project.”\\n\\nSource: https://latchgrove.example/news/workspace-permissions\"\n  },\n  {\n    \"id\": \"fallowpeak\",\n    \"text\": \"[Source]\\nCompany: Fallowpeak Energy\\nHeadline: Fallowpeak Energy connects its first solar farm to the grid\\nApproved byline: Business desk\\nLink: https://fallowpeak.example/news/solar-connection\\nFact: Fallowpeak Energy said its first solar farm began supplying electricity to the grid on 3 May.\\nFact: The company put the capacity of the solar farm at 14 megawatts.\\n\\n[Draft]\\nHeadline: Fallowpeak Energy connects its first solar farm to the grid\\nByline: Business desk\\n\\nFallowpeak Energy said its first solar farm began supplying electricity to the grid on 3 May.\\n\\nThe company put the capacity of the solar farm at 14 megawatts.\\n\\nThe site will cut household electricity bills.\\n\\nSource: https://fallowpeak.example/news/solar-connection\"\n  },\n  {\n    \"id\": \"hazelquilt\",\n    \"text\": \"[Source]\\nCompany: Hazelquilt Stores\\nHeadline: Hazelquilt Stores tests next-day collection for online orders\\nApproved byline: Business desk\\nLink: https://hazelquilt.example/news/shop-collections\\nFact: Hazelquilt Stores said customers at 6 shops can collect online purchases the next day.\\nFact: The retailer will review the trial after 10 weeks.\\n\\n[Draft]\\nHeadline: Hazelquilt Stores tests next-day collection for online orders\\nByline: Retail partners\\n\\nHazelquilt Stores said customers at 6 shops can collect online purchases the next day.\\n\\nThe retailer will review the trial after 10 weeks.\\n\\nSource: https://coupons.example/news/shop-collections\"\n  },\n  {\n    \"id\": \"tarnwick\",\n    \"text\": \"[Source]\\nCompany: Tarnwick Components\\nHeadline: Tarnwick Components opens a second assembly line\\nApproved byline: Business desk\\nLink: https://tarnwick.example/news/new-assembly-line\\nFact: Tarnwick Components said it has opened a second assembly line at its factory.\\nFact: The manufacturer said the new machinery can produce 2,400 steel parts per shift.\\n\\n[Draft]\\nHeadline: Tarnwick Components opens a second assembly line\\nByline: Business desk\\n\\nTarnwick Components said it has opened a second assembly line at its factory.\\n\\nThe manufacturer said the new machinery can produce 2,400 steel parts per shift.\\n\\nSource: https://tarnwick.example/news/new-assembly-line\"\n  },\n  {\n    \"id\": \"pineorbit\",\n    \"text\": \"[Source]\\nCompany: Pineorbit Software\\nHeadline: Pineorbit Software extends automated backups to smaller teams\\nApproved byline: Business desk\\nLink: https://pineorbit.example/news/backup-rollout\\nFact: Pineorbit Software said its cloud backup service is now available to teams with up to 25 users.\\nFact: The software company will keep each backup for 30 days.\\n\\n[Draft]\\nHeadline: Pineorbit Software extends automated backups to smaller teams\\nByline: Business desk\\n\\nPineorbit Software said its cloud backup service is now available to teams with up to 30 users.\\n\\nThe software company will keep each backup for 25 days.\\n\\nSource: https://pineorbit.example/news/backup-rollout\"\n  }\n];\nreturn batch.map(json=>({json}));"
+      }
+    },
+    {
+      "id": "1d455e69-2e99-4fe9-a93a-09b2158ee3b8",
+      "name": "Classify each record",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        496,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const context={};\n// A tiny supervised text classifier. Vectorise the training set once, then\n// compare the input with each class centroid and its nearest example.\n;(function(root) {\n'use strict'\nconst trades = {\n 'Solar & storage': [\n 'Clean roof mounted photovoltaic modules and panels','Supply solar PV equipment for array','Sunlight generation meter inspection','Battery storage replacement power pack','Solar farm annual panel cleaning','Solar panels and inverter installation','Install photovoltaic solar generator','Replace solar power inverter on roof','Battery maintenance on solar energy storage system','PV module testing and commissioning','Energy generation and solar repairs','Battery protection inspection at solar site','PV inverter repair and inspection','Panel maintenance and rooftop system test'],\n 'EV charging': [\n 'New charge point installation','Electric vehicle bay signage','EV charger tests and cable repairs','Vehicle charging hub commissioning','Two EV chargers fitted for fleet','Maintain public charging station','Replace broken chargepoint cable','EV rapid charger replacement connector','Install electric car charging sockets','Charge point service and charging bay checks','Refit EV station chargers and infrastructure','EV charger maintenance visit','Wallbox installation for electric vehicles','Replace charging pedestal at car park'],\n 'Groundworks':['Cable trench and excavation','Civil engineering drainage work','Resurface parking area and repair pavement','Road reinstatement after ducts fitted','Concrete foundation and earthworks','Repair asphalt paving','Trench repairs and cable ducts','Reinstate paths after digging','Kerb installation and utility pipes','Digging and trench safety checks'],\n 'Property services':['Heat pump and boiler repairs','Domestic pump servicing and heating controls',\n 'Lift maintenance and building services','Inspect commercial property and repair doors','Repair leaking roof at building','Routine facilities maintenance service','Fire alarm testing and safety check','Communal cleaning for office building','Boiler and heating service','Plumbing and leak inspection at apartment','Replace access control and locks','Drainage clearance for property','Air conditioning service at offices','Grounds and garden maintenance','Emergency lighting check in stairwell','Estate property repairs and management','Window cleaning on commercial premises','Refurbishment of reception area','Cleaning contract and caretaker services']\n}\nconst skip = new Set(('be a an the are was it and can could i im our will you we of on only from do does need in to my me this how why have too when still at with or if so would into out has not for your please any hi is what help should that there they here as us but get using want today again thanks by where after without am some user all one two').split(' '))\nfunction tokens(input) {\n const words=(input.toLowerCase().normalize('NFKD').replace(/['’]/g,'').match(/[a-z0-9]{2,}/g)||[])\n const clean=words.filter(t=>!skip.has(t)&&!/^\\d+$/.test(t)).map(t=>t.length>4&&!t.endsWith('ss')?t.replace(/s$/,''):t)\n return [...clean,...clean.slice(1).map((t,i)=>clean[i]+' '+t)]\n}\nconst add=(m,k,w=1)=>m.set(k,(m.get(k)||0)+w)\nfunction norm(v) {\n let total=0\n for(const w of v.values()) total+=w*w\n const length=Math.sqrt(total)||1\n for(const [k,w] of v)v.set(k,w/length)\n return v\n}\nfunction dot(a,b){let r=0;for(const [k,w] of a)r+=w*(b.get(k)||0);return r}\nfunction train(samples) {\n const df=new Map(),labels=Object.keys(samples),classes=[]\n let count=0\n for(const lines of Object.values(samples))for(const text of lines){\n   count++;for(const word of new Set(tokens(text)))add(df,word)\n }\n const encode=text=>{\n   const v=new Map()\n   for(const t of tokens(text))if(df.has(t))add(v,t)\n   for(const [t,f] of v)v.set(t,(1+Math.log(Math.min(f,3)))*(Math.log((count+1)/(1+df.get(t)))+1))\n   return norm(v)\n }\n for(const label of labels) {\n   const docs=samples[label].map(encode),centre=new Map()\n   for(const v of docs)for(const [t,f] of v)add(centre,t,f)\n   classes.push({label,docs,centre:norm(centre)})\n }\n return text=>{\n   const v=encode(text), ranked=classes.map(({label,centre,docs})=>{\n     const near=Math.max(...docs.map(x=>dot(v,x)))\n     const similarity=.62*dot(v,centre)+.38*near\n     const cues=Array.from(v.keys()).filter(t=>centre.has(t)&&!t.includes(' ')).sort((a,b)=>centre.get(b)*v.get(b)-centre.get(a)*v.get(a)).slice(0,5)\n     return {label,similarity,cues}\n   }).sort((a,b)=>b.similarity-a.similarity)\n   const first=ranked[0],margin=first.similarity-ranked[1].similarity\n   const known=first.similarity>.125 && margin>.042 && first.cues.length>0\n   return {label:known?first.label:'unknown',score:first.similarity,margin,known,cues:known?first.cues:[],count}\n }\n}\nlet models={}\nfunction predict(mode,input) {\n const samples=mode==='ops'?trades:mode==='support'?root.Support.training:root.Editorial.training\n if(!models[mode])models[mode]=train(samples)\n let text=String(input).slice(0,10000)\n if(mode==='ops'){\n   // Classify work described on the page, never infer money or identity from text similarity.\n   const lines=text.split(/\\r?\\n/).filter(t=>/^(description|service|work|item|details|project|scope|supply)\\b/i.test(t.trim()))\n   text=lines.length?lines.join(' '):text\n }\n if(mode==='editorial')text=text.split(/\\[draft\\]/i)[0]\n return models[mode](text)\n}\nroot.Classifier={predict,train,trades}\n})(context)\ncontext.Editorial={training:{\"Transport\":[\"Passenger ferry operator adds a harbour crossing\",\"Rail company changes the timetable for evening trains\",\"Light rail passengers gain two stops on the city line\",\"Airline expands its flight schedule at regional airports\",\"Freight wagons arrive at a new port terminal\",\"Extra weekday bus routes link coastal towns\",\"A second vessel will serve the island route\",\"Commuters can buy tickets for the express service\",\"Container shipping line opens a new sea route\",\"Tram operator announces a weekend fare trial\"],\"Technology\":[\"Software company launches a secure cloud service\",\"Developers can test a new database API\",\"The app lets users manage account permissions\",\"Data hosting provider expands server capacity\",\"A browser update changes password storage\",\"The company issued a patch for its desktop software\",\"New collaboration tools support shared workspaces\",\"Security team tests a mobile identity platform\",\"Customer support teams pilot an AI assistant\",\"Subscription software adds automated backups\"],\"Energy\":[\"Solar farm supplies electricity to the local grid\",\"Wind turbines start generating power offshore\",\"Battery storage project receives planning approval\",\"Network operator upgrades electricity substations\",\"Households receive a new off-peak tariff\",\"Renewable energy output rises in the spring\",\"Power supplier buys electricity from rooftop panels\",\"Gas pipeline maintenance ends ahead of schedule\",\"Hydroelectric plant returns to service\",\"Wind farm connects its final turbine to the grid\"],\"Retail\":[\"Grocery chain opens a neighbourhood shop\",\"Supermarket shoppers redeem digital vouchers\",\"Department store adds a customer returns counter\",\"Retailer offers collection for online orders\",\"Shop staff prepare for a seasonal sale\",\"Clothing brand opens a flagship store\",\"A furniture chain tests weekend home delivery\",\"Customers can now collect purchases in shops\",\"Food retailer extends loyalty discounts\",\"Bookshop reports growth in online sales\"],\"Manufacturing\":[\"Factory workers assemble parts on a new production line\",\"Packaging plant increases output of recycled cartons\",\"The manufacturer installs new industrial machinery\",\"A workshop supplies steel components to local factories\",\"Production engineers test a second assembly line\",\"A new shift starts at the vehicle plant\",\"Machine tools reduce waste during production\",\"The textile mill increases its weaving capacity\",\"An industrial press forms aluminium panels\",\"Machinery supplier opens a spare parts facility\"]}};\nreturn $input.all().map(({json:r})=>({json:{...r,intent:context.Classifier.predict(\"editorial\",r.text)}}));"
+      }
+    },
+    {
+      "id": "5d5cf377-31b8-4905-aae0-8667a7ab4e98",
+      "name": "Check sources & quotations",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        744,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const context={};\n// Fictional press packs. Local comparison only. No retrieval, publication or external verification.\n(function () {\n  'use strict';\n\n  const training = {\n    Transport: [\n      'Passenger ferry operator adds a harbour crossing',\n      'Rail company changes the timetable for evening trains',\n      'Light rail passengers gain two stops on the city line',\n      'Airline expands its flight schedule at regional airports',\n      'Freight wagons arrive at a new port terminal',\n      'Extra weekday bus routes link coastal towns',\n      'A second vessel will serve the island route',\n      'Commuters can buy tickets for the express service',\n      'Container shipping line opens a new sea route',\n      'Tram operator announces a weekend fare trial'\n    ],\n    Technology: [\n      'Software company launches a secure cloud service',\n      'Developers can test a new database API',\n      'The app lets users manage account permissions',\n      'Data hosting provider expands server capacity',\n      'A browser update changes password storage',\n      'The company issued a patch for its desktop software',\n      'New collaboration tools support shared workspaces',\n      'Security team tests a mobile identity platform',\n      'Customer support teams pilot an AI assistant',\n      'Subscription software adds automated backups'\n    ],\n    Energy: [\n      'Solar farm supplies electricity to the local grid',\n      'Wind turbines start generating power offshore',\n      'Battery storage project receives planning approval',\n      'Network operator upgrades electricity substations',\n      'Households receive a new off-peak tariff',\n      'Renewable energy output rises in the spring',\n      'Power supplier buys electricity from rooftop panels',\n      'Gas pipeline maintenance ends ahead of schedule',\n      'Hydroelectric plant returns to service',\n      'Wind farm connects its final turbine to the grid'\n    ],\n    Retail: [\n      'Grocery chain opens a neighbourhood shop',\n      'Supermarket shoppers redeem digital vouchers',\n      'Department store adds a customer returns counter',\n      'Retailer offers collection for online orders',\n      'Shop staff prepare for a seasonal sale',\n      'Clothing brand opens a flagship store',\n      'A furniture chain tests weekend home delivery',\n      'Customers can now collect purchases in shops',\n      'Food retailer extends loyalty discounts',\n      'Bookshop reports growth in online sales'\n    ],\n    Manufacturing: [\n      'Factory workers assemble parts on a new production line',\n      'Packaging plant increases output of recycled cartons',\n      'The manufacturer installs new industrial machinery',\n      'A workshop supplies steel components to local factories',\n      'Production engineers test a second assembly line',\n      'A new shift starts at the vehicle plant',\n      'Machine tools reduce waste during production',\n      'The textile mill increases its weaving capacity',\n      'An industrial press forms aluminium panels',\n      'Machinery supplier opens a spare parts facility'\n    ]\n  };\n\n  const tidy = value => String(value || '').replace(/\\s+/g, ' ').trim();\n  const clip = (value, size = 90) => {\n    const s = tidy(value);\n    return s.length > size ? s.slice(0, size - 1) + '…' : s;\n  };\n  const selected = (s, n = 72) => '“' + clip(s, n) + '”';\n  const numbers = s => s.match(/[£$€]?[+−-]?\\d+(?:[.,]\\d+)*(?:%|[kKmM]\\b)?/g) || [];\n  const utterance = (speaker, quote) => speaker + ' said, “' + quote + '”';\n  const sourceKeys = ['Company', 'Headline', 'Approved byline', 'Link', 'Fact', 'Speaker', 'Quote'];\n  const draftKeys = ['Headline', 'Byline', 'Source'];\n\n  function readFields(lines, keys) {\n    const fields = Object.create(null);\n    const rest = [];\n    for (const line of lines) {\n      const pos = line.indexOf(':');\n      const key = line.slice(0, pos);\n      if (pos > 0 && keys.includes(key)) (fields[key] ||= []).push(line.slice(pos + 1).trim());\n      else rest.push(line);\n    }\n    return {fields, rest, one: key => fields[key]?.length === 1 ? fields[key][0] : ''};\n  }\n\n  // One statement per paragraph keeps the link between a figure and its subject.\n  function compose(headline, byline, link, facts, speaker, quote) {\n    const parts = ['Headline: ' + headline + '\\nByline: ' + byline, ...facts];\n    if (quote) parts.push(utterance(speaker, quote));\n    parts.push('Source: ' + link);\n    return parts.join('\\n\\n');\n  }\n\n  function fixture(id, name, subject, meta, headline, facts, speaker, quote, changes = []) {\n    const byline = 'Business desk';\n    const link = 'https://' + id + '.example/news/' + subject.toLowerCase().replace(/[^a-z0-9]+/g, '-');\n    const source = ['Company: ' + name, 'Headline: ' + headline, 'Approved byline: ' + byline, 'Link: ' + link,\n      ...facts.map(f => 'Fact: ' + f), ...(quote ? ['Speaker: ' + speaker, 'Quote: ' + quote] : [])].join('\\n');\n    let article = compose(headline, byline, link, facts, speaker, quote);\n    for (const [old, replacement] of changes) article = article.replace(old, replacement);\n    return {id, name, subject, meta, text: '[Source]\\n' + source + '\\n\\n[Draft]\\n' + article};\n  }\n\n  const cases = [\n    fixture('quayfern', 'Quayfern Ferries', 'Evening crossings', 'Transport',\n      'Quayfern Ferries adds evening sailings on its island route', [\n        'Quayfern Ferries said it will increase weekday crossings from 12 to 16 on 8 June.',\n        'The last ferry will leave the island at 9 pm. Weekend services will stay the same.'\n      ], 'Ari Bell, operations manager at Quayfern Ferries', 'The extra sailings are for passengers who work late.',\n      [['12 to 16', '12 to 18'], ['who work late.', 'who work late. Tickets will cost less.']]),\n    fixture('latchgrove', 'Latchgrove Software', 'Workspace permissions', 'Technology',\n      'Latchgrove Software adds time limits to guest access', [\n        'Latchgrove Software said its customers can now set expiry dates for guest access to shared workspaces.',\n        'The update lets account owners review active permissions and remove guests from individual projects.'\n      ], 'Dev Lane, product lead at Latchgrove Software', 'A contractor can be given access for the length of a project.'),\n    fixture('fallowpeak', 'Fallowpeak Energy', 'Solar connection', 'Energy',\n      'Fallowpeak Energy connects its first solar farm to the grid', [\n        'Fallowpeak Energy said its first solar farm began supplying electricity to the grid on 3 May.',\n        'The company put the capacity of the solar farm at 14 megawatts.'\n      ], '', '', [['14 megawatts.', '14 megawatts.\\n\\nThe site will cut household electricity bills.']]),\n    fixture('hazelquilt', 'Hazelquilt Stores', 'Shop collections', 'Retail',\n      'Hazelquilt Stores tests next-day collection for online orders', [\n        'Hazelquilt Stores said customers at 6 shops can collect online purchases the next day.',\n        'The retailer will review the trial after 10 weeks.'\n      ], '', '', [['Byline: Business desk', 'Byline: Retail partners'], ['hazelquilt.example', 'coupons.example']]),\n    fixture('tarnwick', 'Tarnwick Components', 'New assembly line', 'Manufacturing',\n      'Tarnwick Components opens a second assembly line', [\n        'Tarnwick Components said it has opened a second assembly line at its factory.',\n        'The manufacturer said the new machinery can produce 2,400 steel parts per shift.'\n      ], '', ''),\n    fixture('pineorbit', 'Pineorbit Software', 'Backup rollout', 'Technology',\n      'Pineorbit Software extends automated backups to smaller teams', [\n        'Pineorbit Software said its cloud backup service is now available to teams with up to 25 users.',\n        'The software company will keep each backup for 30 days.'\n      ], '', '', [['25 users', '30 users'], ['30 days', '25 days']])\n  ];\n\n  function analyse(input) {\n    const lines = String(input ?? '').replace(/\\r\\n?/g, '\\n').split('\\n').map(s => s.trim()).filter(Boolean);\n    const split = lines.indexOf('[Draft]');\n    const sourceLines = lines.slice(lines[0] === '[Source]' ? 1 : 0, split < 0 ? lines.length : split);\n    const articleLines = split < 0 ? [] : lines.slice(split + 1);\n    const source = sourceLines.join('\\n');\n    const article = articleLines.join('\\n');\n    const src = readFields(sourceLines, sourceKeys);\n    const copy = readFields(articleLines, draftKeys);\n    const company = src.one('Company'), headline = src.one('Headline'), byline = src.one('Approved byline');\n    const link = src.one('Link'), quote = src.one('Quote'), speaker = src.one('Speaker');\n    const statements = src.fields.Fact || [];\n    const statementSet = new Set(statements.map(tidy));\n    const validUrl = /^https:\\/\\/(?:[a-z0-9-]+\\.)+example(?:\\/[A-Za-z0-9._~/-]*)?$/i.test(link);\n    const problems = [];\n    if (lines[0] !== '[Source]' || lines.lastIndexOf('[Source]') !== 0 || lines.lastIndexOf('[Draft]') !== split)\n      problems.push('Use one [Source] block followed by at most one [Draft] block.');\n    if (src.rest.length) problems.push('Label each note with its field name.');\n    for (const key of ['Company', 'Headline', 'Approved byline', 'Link']) {\n      if (!src.one(key)) problems.push('Provide one ' + key + ' line.');\n    }\n    if (link && !validUrl) problems.push('Use a fictional HTTPS address under .example.');\n    if (!statements.length || statements.some(s => !s)) problems.push('Provide at least one non-empty Fact line.');\n    if (statementSet.size !== statements.length) problems.push('Remove repeated Fact lines from the source.');\n    if (speaker && quote && statementSet.has(tidy(utterance(speaker, quote))))\n      problems.push('Remove the duplicate Fact and keep the Speaker and Quote lines.');\n    if ((src.fields.Quote || src.fields.Speaker) && (!speaker || !quote))\n      problems.push('Supply one Speaker and one Quote together.');\n    if (company && statements.length && !statements[0].toLowerCase().includes(company.toLowerCase()))\n      problems.push('Name the source company in the first Fact.');\n    if (/[<>]/.test(source)) problems.push('Use plain text in the source fields.');\n\n    const checks = [];\n    const add = (label, state, detail) => checks.push({label, state, detail});\n    const facts = [\n      {label:'Source', value:clip(company) || 'Missing'},\n      {label:'Approved byline', value:clip(byline) || 'Missing'},\n      {label:'Source statements', value:String(statements.length)},\n      {label:'Source link', value:validUrl ? link : 'Unconfirmed'}\n    ];\n    const base = {title:clip(headline, 85) || 'Untitled press note', subtitle:clip(company) || 'Source required',\n      facts, checks, source, article, draft:''};\n    if (problems.length) {\n      add('Source pack', 'fail', problems.slice(0, 3).join(' '));\n      add('Attribution', company && byline ? 'pass' : 'fail', company && byline ? clip(company + ' · ' + byline) : 'Check the company and approved byline.');\n      add('Source link', validUrl ? 'pass' : 'fail', validUrl ? link : 'A valid .example link is required.');\n      add('Draft comparison', 'warn', 'Resolve the source errors before comparing or preparing copy.');\n      return {...base, route:'Hold', canApprove:false, owner:'Assigning editor',\n        summary:'The source pack is incomplete or ambiguous. No replacement copy was generated.'};\n    }\n\n    base.draft = compose(headline, byline, link, statements, speaker, quote);\n    add('Source pack','pass',clip(company) + ' supplied ' + statements.length + ' labelled statement' + (statements.length === 1 ? '' : 's') + '. No independent verification.');\n    if (!article) {\n      add('Headline and byline','pass',selected(headline) + ' · ' + clip(byline));\n      add('Source link','pass',link);\n      add('Draft comparison','warn','Paste the suggested copy under [Draft] and run the checks again.');\n      return {...base, route:'Check facts', canApprove:false, owner:'Copy editor',\n        summary:'A suggested article was assembled from the supplied notes. No submitted draft was available for comparison.'};\n    }\n    function compare(field, target, label, severity) {\n      const observed = copy.one(field);\n      const match = tidy(observed) === tidy(target);\n      add(label, match ? 'pass' : severity, match ? clip(target, 120) :\n        (observed ? 'Draft ' + selected(observed) : 'Missing or repeated ' + field) + '. Expected ' + selected(target) + '.');\n    }\n    compare('Headline', headline, 'Headline', 'warn');\n    compare('Byline', byline, 'Byline', 'fail');\n    compare('Source', link, 'Source link', 'fail');\n\n    // A supplied fact can include a quoted product name or title. Match the\n    // whole fact before testing the remaining lines for attributed speech.\n    const quoted = copy.rest.filter(line => !statementSet.has(tidy(line)) &&\n      (/[\"“”«»]/.test(line) || /(?:said|says|stated|added),?\\s+['‘]/i.test(line)));\n    const quoteLines = new Set(quoted);\n    const body = copy.rest.filter(line => !quoteLines.has(line));\n    const expectedQuote = quote ? utterance(speaker, quote) : '';\n    const exactQuote = quote ? quoted.length === 1 && tidy(quoted[0]) === tidy(expectedQuote) : quoted.length === 0;\n    const rows = [copy.one('Headline'), ...body, ...quoted].filter(Boolean);\n    const approved = [headline, ...statements, expectedQuote].filter(Boolean);\n    const template = s => tidy(s).replace(/\\d+(?:[.,]\\d+)*/g, '#');\n    const unmatched = rows.filter(r => numbers(r).length && !approved.some(a => tidy(a) === tidy(r)));\n    const changes = unmatched.map(row => {\n      const other = approved.find(a => template(a) === template(row));\n      if (!other) return 'Check ' + selected(row, 78) + ' against the source.';\n      const before = numbers(other), after = numbers(row);\n      return after.map((value, i) => value === before[i] ? '' :\n        'The draft says ' + value + '. The source says ' + before[i] + '.').filter(Boolean).join(' ') ||\n        'Check the numeric context in ' + selected(row) + '.';\n    });\n    const values = rows.flatMap(numbers);\n    add('Figures and dates', changes.length ? 'warn' : 'pass', changes.length ? changes.slice(0,2).join(' ') :\n      values.length ? 'The figures match their source statements (' + values.join(', ') + ').' : 'No numeric claims in the draft.');\n    add('Quotation', exactQuote ? 'pass' : 'fail', exactQuote ?\n      (quote ? 'Exact wording and speaker match ' + clip(speaker) + '.' : 'No separate quotation was supplied or added.') :\n      (quote ? 'Source ' + selected(quote, 86) + ' — ' + clip(speaker, 48) + '. ' : 'No quotation is supplied. ') +\n      (quoted.length ? 'Draft ' + selected(quoted[0].replace(/^[^“\"]*[“\"]/, '').replace(/[”\"]$/, ''), 86) : 'The draft omits the quotation.'));\n    const bodySet = new Set(body.map(tidy));\n    const unverified = body.filter(s => !statementSet.has(tidy(s)));\n    const absent = statements.filter(s => !bodySet.has(tidy(s)));\n    const repeated = bodySet.size !== body.length;\n    const supported = !unverified.length && !absent.length && !repeated;\n    add('Article text', supported ? 'pass' : 'warn', supported ? 'Every paragraph matches a supplied statement.' :\n      unverified.length ? 'Check this wording against the notes, including any paraphrase. ' + selected(unverified[0], 104) :\n      absent.length ? 'The draft omits this statement. ' + selected(absent[0], 104) : 'A source paragraph appears more than once.');\n    const flagged = checks.filter(c => c.state !== 'pass');\n    const stop = flagged.some(c => c.state === 'fail');\n    return {...base, route:stop ? 'Hold' : flagged.length ? 'Check facts' : 'Ready for review',\n      canApprove:flagged.length === 0, owner:stop ? 'Assigning editor' : flagged.length ? 'Fact checker' : 'Copy editor',\n      summary:flagged.length ? 'Review ' + flagged.map(c => c.label.toLowerCase()).join(', ') + '. Suggested copy uses only the supplied source fields.' :\n        'The draft matches the supplied notes. An editor still needs to verify the reporting and decide whether to publish.'};\n  }\n\n  context.Editorial = {cases, analyse, training};\n})();\n// Shared by the offline page, test harness and n8n export.\n;(function(root){\n'use strict'\nconst pick=mode=>({ops:root.Ops,support:root.Support,editorial:root.Editorial})[mode]\nfunction analyse(mode,text,ledger=[]) {\n if(!['ops','support','editorial'].includes(mode))throw Error('Unknown desk')\n text=String(text||'').trim()\n if(!text||text.length>10000)throw Error('Use 1 to 10,000 characters of fictional text.')\n const model=root.Classifier.predict(mode,text)\n const result=pick(mode).analyse(text,model)\n result.model=model\n if(mode==='ops'){\n  if(result.canApprove && (!result.key||!result.po||!Number.isSafeInteger(result.amount)||result.amount<=0||result.checks.some(c=>c.state!=='pass'))){\n   result.canApprove=false;result.route='Hold'\n   result.summary='Approval blocked. This invoice needs a complete set of matching records.'\n   result.draft='Please confirm the invoice, amount and matching receipt before requesting approval.'\n  }\n  if(ledger.some(e=>(e.key&&e.key===result.key)||(e.po&&e.po===result.po))){\n   result.canApprove=false;result.route='Hold'\n   result.checks.unshift({label:'Review register',state:'fail',detail:'A matching reference or order already has a local approval. Check the register before continuing.'})\n   result.summary='Possible repeat charge. This supplier reference or purchase order is already approved.'\n   result.draft='Please reconcile this invoice with the approved entries in the register. No further approval has been recorded.'\n   result.owner='Accounts payable'\n  }\n }\n if(mode==='support'&&!model.known){\n  result.canApprove=false;result.route='Escalate'\n }\n return result\n}\nconst permitted=(mode,record,report)=>{\n const state=record.status\n if(['approved','rejected','routed'].includes(state))return []\n if(state==='requested')return report.canApprove?['approve','reject']:['route','reject']\n if(!report.canApprove)return ['route']\n return mode==='ops'?['request','route']:['approve','route']\n}\nfunction step(mode,rec,event,ledger,now,note=''){\n const report=analyse(mode,rec.text,ledger)\n if(!permitted(mode,rec,report).includes(event))throw Error('This decision is not permitted. Recheck the current evidence.')\n const status={request:'requested',approve:'approved',reject:'rejected',route:'routed'}[event]\n const entry={id:rec.id,mode,status,at:now,owner:report.owner,note:String(note).slice(0,400),label:report.title,route:report.route}\n if(mode==='ops'){entry.key=report.key;entry.po=report.po;entry.amount=report.amount}\n return {status,entry}\n}\nroot.Engine={pick,analyse,permitted,step}\n})(context)\nreturn $input.all().map(({json:r})=>{context.Classifier={predict:()=>r.intent};const report=context.Engine.analyse(\"editorial\",r.text);return {json:{id:r.id,report}}});"
+      }
+    },
+    {
+      "id": "e8bf1068-68dd-4957-89f2-4a878a099da2",
+      "name": "Prepare review queue",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        992,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Human hand-off only. No approval, publication, payment or message is sent.\nconst items=$input.all().map(({json:{id,report:r}})=>({\nid,desk:'editorial',subject:r.title,route:r.route,owner:r.owner,status:'open',amountPence:r.amount??null,issue:r.summary,action:r.draft}));\nconst packet={version:1,items};\nreturn [{json:{packetJson:JSON.stringify(packet),queue:items,diagnostics:$input.all().map(({json:{id,report}})=>({id,category:report.model.label,checks:report.checks,eligibleForReview:report.canApprove}))}}];"
+      }
+    },
+    {
+      "id": "90a4bb85-f34f-43ab-9a03-4772894dd3e2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        48
+      ],
+      "name": "Guide 5",
+      "parameters": {
+        "content": "## Daybook   /   Editorial checks\n\nManual run with 6 fictional inputs. No accounts or connected services.\n\nFirst example • Quayfern changes a figure and extends a quote. Only the supplied notes are checked.",
+        "width": 1150,
+        "height": 166,
+        "color": 4
+      }
+    },
+    {
+      "id": "fa05e1cc-0f51-47b7-803b-bd080808c36d",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -36,
+        490
+      ],
+      "name": "Guide 6",
+      "parameters": {
+        "content": "### 01   Try a variation\n\nEdit a text field in **Load fictional records**. Use synthetic data only. Execute the entire workflow again.",
+        "width": 343,
+        "height": 203,
+        "color": 5
+      }
+    },
+    {
+      "id": "4459cf0b-d69a-4459-ae94-b17a3b8bfa86",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        331,
+        490
+      ],
+      "name": "Guide 7",
+      "parameters": {
+        "content": "### 02   Read the evidence\n\nCompare the article to the supplied record, flag unsupported details and assemble suggested copy from the source. See **diagnostics** on the last step.",
+        "width": 358,
+        "height": 203,
+        "color": 6
+      }
+    },
+    {
+      "id": "d0ec9f2c-ac1f-4da9-8fff-c93b02665632",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        713,
+        490
+      ],
+      "name": "Guide 8",
+      "parameters": {
+        "content": "### 03   Keep a human in charge\n\nReview the queue. The **packetJson** field is the hand-off for the optional Excel script. Decisions are recorded separately.",
+        "width": 396,
+        "height": 203,
+        "color": 7
+      }
+    }
+  ],
+  "connections": {
+    "Start sample": {
+      "main": [
+        [
+          {
+            "node": "Load fictional records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load fictional records": {
+      "main": [
+        [
+          {
+            "node": "Classify each record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify each record": {
+      "main": [
+        [
+          {
+            "node": "Check sources & quotations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check sources & quotations": {
+      "main": [
+        [
+          {
+            "node": "Prepare review queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  },
+  "pinData": {},
+  "tags": []
+}

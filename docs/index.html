@@ -1,0 +1,1314 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-iTDdv8+pWrtD/SXQGs4jP7ghbDvm9OearenxO+8CbHc='; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%229%22%20fill%3D%22%23143632%22%2F%3E%3Cpath%20fill%3D%22%23febd72%22%20d%3D%22M5%2021a15%2015%200%200%201%2030%200Z%22%2F%3E%3Cpath%20d%3D%22M6%2025h28M9%2029h22M14%2033h12%22%20stroke%3D%22%239ad9c8%22%20stroke-width%3D%222.4%22%2F%3E%3C%2Fsvg%3E">
+<meta name="description" content="Review fictional supplier invoices, triage customer requests and check editorial drafts. Try Joseph Nordqvist’s interactive workflow demo in your browser.">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#143632">
+<meta property="og:title" content="Daybook · Invoice review and workflow automation">
+<meta property="og:description" content="See how Daybook spots a £600 difference between a solar invoice and its purchase order and routes it to a person for review.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bighippoman.github.io/daybook/">
+<meta property="og:image" content="https://bighippoman.github.io/daybook/preview.png">
+<meta property="og:image:alt" content="A fictional solar installation invoice with a £600 discrepancy in Daybook">
+<title>Daybook · Invoice review</title>
+<style>*{box-sizing:border-box}
+:root{--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;--paper:#f5f5ef;--ink:#192e2e;--muted:#57706d;--line:#dce3de;--brand:#106557;--deep:#143632;--pale:#e5f1eb;--warn:#89501b;--buff:#fbefd9;--red:#9f4637;--rose:#fae9e5;--blue:#385e7a;--sky:#e6eef5}
+body{margin:0;color:var(--ink);background:var(--paper);font:14px/1.46 var(--font);font-variant-numeric:tabular-nums}
+button,textarea,input,select{font:inherit;color:inherit}button{background:none;border:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;color:var(--brand);gap:7px;padding:0;font-weight:590;line-height:1.35;transition:background .15s,color .15s}
+button:hover{color:#103f35}button:disabled{cursor:default;opacity:.55}
+button:focus-visible,summary:focus-visible,input:focus,textarea:focus,select:focus{outline:3px solid #e09849;outline-offset:2px}
+p,h1,h2,h3,h4{margin:0}h1,h2,h3,h4{line-height:1.18}h1{font:normal clamp(34px,3.15vw,47px)/1.1 Georgia,serif;letter-spacing:-.04em}
+h2{font-size:22px;letter-spacing:-.035em}h3{font-size:16px;letter-spacing:-.022em}h4{font-size:14px}
+p,dd,.txt,.subject,.sub,.title,td,b,strong{overflow-wrap:anywhere}
+svg{flex:none;vertical-align:middle}.wrap{width:min(1320px,93vw);margin:auto}
+header{background:var(--deep);color:white}.nav,.row,.util,.actions,.utility,.line,.tabs,.decision,.tag,.metric,.word,.ic,.cell,.filter{display:flex;align-items:center}.row{justify-content:space-between;gap:12px;flex-wrap:wrap}
+.nav{gap:clamp(30px,5.5vw,105px);height:74px}
+.word{font:normal 30px Georgia,serif;letter-spacing:-.05em;gap:11px}nav{display:flex;gap:9px;align-self:stretch}
+nav button{height:100%;color:#bcd1c9;padding:0 18px;border-bottom:3px solid transparent;font-weight:540}
+nav button:hover,nav button.active{color:#fff;background:#ffffff09}nav button.active{border-color:#fec788}
+.utility{margin-left:auto;gap:20px}
+#offline{display:flex;white-space:nowrap;align-items:center;font-size:13px;gap:8px;color:#d2e6dc}
+#offline i,.tag i{border-radius:50%;width:6px;height:6px;background:currentColor;flex:none}#offline i{background:#99ddac;box-shadow:0 0 0 4px #8ac39822}
+#guide{color:#d8eddd;padding:6px;border-radius:50%}#guide:hover{color:#fff;background:#fff2}
+#hero{margin:26px 0 20px}#hero p{color:var(--muted);font-size:14px;margin-top:6px}
+.actions{gap:10px;flex-wrap:wrap}.btn{background:#fff;border:1px solid #cdd8d2;padding:10px 15px;border-radius:8px;font-size:13px;min-height:40px}
+.btn:hover{background:#f1f8f4;border-color:#98b6ac}.primary,.primary:hover{background:var(--brand);border-color:var(--brand);color:white}.primary:hover{background:#12483e}.danger{color:var(--red)}.danger:hover{border-color:#ba7a69;color:var(--red);background:var(--rose)}
+#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:21px}
+.metric{background:white;border:1px solid var(--line);border-radius:11px;gap:14px;justify-content:flex-start;padding:15px 18px;text-align:left;color:var(--ink);min-width:0}
+.metric:hover{border-color:#94b9af;background:#fefffe}.metric.active{border-color:#5c978a;box-shadow:0 0 0 1px #5c978a}
+.metric small{display:block;font-size:12px;color:var(--muted);font-weight:520}.metric b{font:600 24px/1.1 var(--font);letter-spacing:-.04em;display:block;margin-top:3px}
+.metric .detail{font-size:12px;color:var(--muted);font-weight:400;margin-left:6px;letter-spacing:0}
+.ic{width:40px;height:40px;border-radius:11px;background:var(--pale);color:var(--brand);justify-content:center;flex:none}
+.ic.warn,.tag.warn,.reason.warn{color:var(--warn);background:var(--buff)}
+.ic.fail,.tag.fail,.reason.fail{color:var(--red);background:var(--rose)}
+.ic.cool,.tag.cool,.reason.cool{color:var(--blue);background:var(--sky)}
+.ic.plain,.tag.plain{color:#5b6761;background:#eef0eb}
+.panes{display:grid;grid-template-columns:minmax(325px, .86fr) minmax(0,1.8fr);gap:20px;align-items:start}
+#inbox,#review{border:1px solid #d6dfd9;background:white;box-shadow:0 3px 6px #253a3404;border-radius:14px;min-width:0}
+#inbox{overflow:hidden}#finder{padding:16px 17px 13px;border-bottom:1px solid var(--line)}
+#finder .count{color:var(--muted);font-size:12px}.search{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#f7f8f6;border:1px solid #dfe6df;border-radius:7px;margin-top:12px;color:var(--muted)}
+.search input{border:none;font-size:13px;flex:1;min-width:0;outline:none;background:none}.search:focus-within{box-shadow:0 0 0 2px var(--brand)}
+#list{overflow-y:auto;scrollbar-width:thin;max-height:830px}.cell{width:100%;text-align:left;justify-content:initial;gap:12px;padding:15px 17px;border-bottom:1px solid #e5e9e4;font-weight:400;color:var(--ink);min-height:92px}
+.cell:last-child{border:none}.cell:hover{background:#f7faf7}.cell.selected{background:#eaf4ef;box-shadow:inset 4px 0 0 var(--brand)}
+.cell .ic{width:34px;height:34px;border-radius:9px;align-self:flex-start;margin-top:2px}.cell .content{flex:1;min-width:0}.cell .row{flex-wrap:nowrap;gap:6px}
+.cell strong{font-weight:630;font-size:14px;letter-spacing:-.015em}.cell b{white-space:nowrap;font-weight:600;font-size:13px}.cell .sub{display:block;color:var(--muted);font-size:12px;margin:4px 0 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cell .ref{font-size:11px;color:var(--muted)}
+.tag{border-radius:5px;display:inline-flex;gap:6px;padding:4px 8px;color:#17614c;background:#e2f3e8;font-weight:600;font-size:11.5px;line-height:1.25;text-align:left}.tag i{width:5px;height:5px}
+#review{--pad:26px;overflow:clip}
+.casehead{padding:22px var(--pad) 0}.casehead .eyebrow{color:var(--muted);font-weight:550;font-size:13px}
+.casehead .row{align-items:flex-start;flex-wrap:nowrap}
+.casehead .title{font:normal 30px/1.12 Georgia,serif;letter-spacing:-.03em;margin:7px 0}
+.casehead .subject{font-size:13px;color:var(--muted)}
+.headPrice{font-size:26px;font-weight:620;letter-spacing:-.04em;white-space:nowrap;text-align:right;line-height:1.15}
+.headPrice .tag{margin-top:10px;letter-spacing:0}.tabs{margin-top:16px;gap:24px}
+.tabs button{padding:10px 0 13px;color:var(--muted);font-weight:550;border-bottom:2px solid transparent;font-size:13.5px}.tabs button.active{border-color:var(--brand);color:var(--brand)}
+.tabs button:hover{color:var(--brand)}.body{padding:20px var(--pad);border-top:1px solid var(--line)}
+.reason{padding:14px 16px;display:flex;align-items:flex-start;gap:11px;border-radius:9px;background:var(--pale);color:#165940;font-size:14px}
+.reason svg{margin-top:1px}.reason strong{display:block;font-size:14px;font-weight:650}.reason p{margin-top:3px;color:#364746;font-size:13.5px}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);margin:17px 0;gap:15px 12px}.facts>div{min-width:0}
+.facts small,.fine{color:var(--muted);font-size:12px;display:block}.facts strong{display:block;margin-top:3px;font-size:13px;font-weight:600}
+.hline{padding-top:18px;border-top:1px solid var(--line);margin-bottom:12px}
+.mini{font-size:12px;font-weight:550}.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 14px;margin:0}
+.check{border:1px solid #e0e7e1;background:#fff;align-self:start;border-radius:7px;margin:0}.check:last-child:nth-child(odd){grid-column:1/-1}
+.check.warn{border-color:#e6c99e;background:#fffbf3}.check.fail{border-color:#e4b5ad;background:#fffaf9}
+summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}.check summary{display:flex;align-items:center;font-weight:550;font-size:13px;gap:9px;padding:9px 11px}
+.check svg{color:#318166}.check.warn svg{color:#ac6614}.check.fail svg{color:#b45343}
+.check summary svg:last-child,.model summary svg:last-child{margin-left:auto;color:var(--muted)}
+details[open]>summary svg:last-child{transform:rotate(180deg)}.check p{color:#4d605a;font-size:13px;padding:0 12px 11px 36px}
+.model{margin:16px 0 0;color:var(--muted);font-size:12.5px}.model summary{display:flex;align-items:center;gap:7px}.model b{color:var(--brand);font-weight:600}.model p{margin-top:8px}
+.decision{padding:15px var(--pad);border-top:1px solid var(--line);flex-wrap:wrap;justify-content:space-between;gap:12px;background:#fbfcf9}.decision strong{font-size:13px;display:block;max-width:260px}.decision .btn{font-size:13px}.decision .actions{gap:8px}
+#back{display:none}.plainText{white-space:pre-wrap;line-height:1.6;font-size:14px;overflow-wrap:anywhere}
+.textbox{border:1px solid var(--line);border-radius:9px;padding:16px;background:#fafbf8;margin:12px 0;font-size:14px}.muted{color:var(--muted)}
+textarea,input.field{display:block;line-height:1.6;background:white;font-family:inherit;border-radius:8px;border:1px solid #b9c9bf;padding:11px;width:100%;margin-top:8px;resize:vertical}textarea{font-size:14px}textarea:focus{outline-color:var(--brand)}
+.blank{padding:36px 21px;text-align:center;color:var(--muted)}.blank .btn{margin-top:16px}
+footer{padding:22px 0 30px;color:var(--muted);font-size:12px}footer button{font-size:inherit}
+dialog{padding:0;width:min(590px,94vw);max-width:94vw;max-height:92vh;border:1px solid var(--line);border-radius:16px;box-shadow:0 25px 115px #061c1966;color:var(--ink)}
+dialog.wide{width:min(925px,94vw)}dialog::backdrop{background:#0b232163;backdrop-filter:blur(2px)}
+.modalhead,.modalfoot{display:flex;align-items:center;gap:10px;background:white;padding:17px 22px;position:sticky;z-index:1;left:0;right:0}
+.modalhead{justify-content:space-between;border-bottom:1px solid var(--line);top:0}.modalhead button{padding:5px}
+.modalfoot{justify-content:flex-end;flex-wrap:wrap;border-top:1px solid var(--line);bottom:0}
+.contentarea{padding:21px 23px}.contentarea p+p{margin-top:12px}.contentarea h3{margin:18px 0 6px}.contentarea h3:first-child{margin-top:0}
+.contentarea label{display:block;font-weight:600;margin-top:18px}.contentarea label textarea{font-weight:400}
+.contentarea .fine{margin-top:12px}.contentarea .reason{margin:12px 0}.contentarea .line{gap:10px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}.tablebox{overflow:auto}th,td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}th{background:#f1f5f0;color:#4f645f;font-size:12px}td{min-width:84px}td .fine{margin-top:3px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);color:white;background:var(--deep);border-radius:10px;box-shadow:0 5px 18px #0002;font-size:14px;pointer-events:none;opacity:0;transition:opacity .18s;font-weight:500;z-index:3;width:max-content;max-width:90vw}
+#toast.live{opacity:1;padding:13px 18px}#err{color:var(--red);margin-top:10px}
+@media(max-width:1150px){.nav{gap:22px}nav button{padding:0 11px}.metric{padding:13px;gap:11px}.metric b{font-size:21px}.metric .detail{font-size:11px}.panes{grid-template-columns:minmax(322px, .9fr) minmax(0,1.6fr);gap:14px}#review{--pad:19px}.decision .actions{gap:6px}.btn{padding:9px 12px}.casehead .title{font-size:27px}.cell{gap:9px;padding:14px}.headPrice{font-size:23px}.facts{grid-template-columns:repeat(3,1fr)}.wrap{width:94vw}}
+@media(max-width:950px){#offline{display:none}.metric .ic{height:32px;width:32px}.metric .detail{display:none}.tabs{gap:16px}.decision{align-items:start}.cell .ic{display:none}.panes{grid-template-columns:minmax(270px, .85fr) minmax(0,1.55fr)}.nav{gap:14px}nav button{padding:0 8px}.metric small{font-size:11px}.headPrice{font-size:19px}.checks{grid-template-columns:1fr}.casehead .title{font-size:24px}}
+@media(max-width:760px){
+.wrap{width:calc(100% - 28px)}.nav{flex-wrap:wrap;height:auto;gap:0;padding-top:12px}.word{font-size:25px}.word svg{width:26px;height:26px}nav{order:3;width:100%;gap:0;margin-top:10px}nav button{flex:1;height:45px;padding:0 3px;font-size:13px}#offline{display:flex;font-size:11.5px}.utility{gap:10px}
+#hero{margin:21px 0 16px}#hero p{font-size:13px;margin-top:7px}h1{font-size:34px}
+#stats{grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:15px}.metric{gap:9px;padding:11px}.metric .ic{width:30px;height:30px;border-radius:8px}.metric .ic svg{width:17px}.metric b{font-size:19px}.metric small{font-size:12px}.cell .ic{display:flex}
+.panes{display:block}#review{display:none;--pad:15px}.reading #inbox,.reading #hero,.reading #stats{display:none}.reading #review{display:block;margin-top:12px}.reading #back{display:flex;gap:6px;font-size:13px;margin-bottom:15px}.casehead{padding-top:14px}.casehead .row{flex-wrap:wrap;gap:9px}.headPrice{display:flex;align-items:center;gap:13px;flex-wrap:wrap;text-align:left}.headPrice .tag{margin-top:0}.tabs{gap:19px;margin-top:9px;align-items:stretch}.tabs button{font-size:13px}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.body{padding-top:14px}.reason{padding:12px}.decision{position:sticky;bottom:0;background:#fbfcf9;box-shadow:0 -3px 10px #00000008}.decision .actions{flex:1 1 100%}.decision .actions .btn{flex:1;white-space:normal}.modalfoot,.modalhead{padding:14px}.contentarea{padding:17px}.casehead .title{font-size:27px}#list{max-height:none}
+}
+@media(max-width:410px){nav button svg,.metric .ic{display:none}.cell .ic{width:30px;height:30px}.casehead .title{font-size:24px}.btn{font-size:12px}.decision .btn{padding:9px 8px;font-size:12px}.tabs{gap:13px}.metric{padding:10px 15px}#offline{font-size:11px}.cell strong{font-size:13px}}
+.prompt{display:flex;align-items:stretch;gap:10px;margin:15px 0 12px}.prompt input.field{min-width:0;margin:0;flex:1;padding:9px 11px}
+.chips{display:flex;gap:7px;flex-wrap:wrap}.chips button{border-radius:20px;font-size:12px;padding:7px 11px;background:var(--pale)}.chips button:hover{background:#cfe8db}
+#answer:not(:empty){margin-top:20px;border-top:1px solid var(--line);padding:17px 0 0}.answerRow{width:100%;text-align:left;justify-content:space-between;padding:12px 3px;font-weight:400;border-bottom:1px solid var(--line)}.answerRow .fine{margin-top:4px;line-height:1.4}.answerRow:hover{background:#f2f8f4}
+.btn[data-cmd="ask"]{background:#e4eee7;color:#13574b;border-color:#bfd7cb}.btn[data-cmd="ask"]:hover{background:#d3e7da}
+@media(max-width:520px){#hero .actions{width:100%;gap:6px}#hero .btn{padding:9px 10px;flex:auto}#hero .btn svg{display:none}.metric small{font-size:11.5px}}
+@media(max-width:350px){#hero .btn{padding:8px 5px}#hero .actions{gap:4px}nav button{font-size:12px}}
+@media(max-width:760px){#toast{top:12px;bottom:auto}}
+
+footer a{color:var(--brand);font-weight:590;text-underline-offset:3px}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+<div class="word"><svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true"><path fill="#febd72" d="M2 19a16 16 0 0 1 32 0Z"/><path d="M2 23h32M5 28h26M10 33h16" stroke="#9ad9c8" stroke-width="2.6"/></svg>Daybook</div>
+<nav id="desks" aria-label="Assistants"></nav>
+<div class="utility"><span id="offline"><i></i> Fictional data</span><button id="guide" aria-label="How Daybook works" title="How it works"></button></div>
+</div></header>
+<main class="wrap">
+<section id="hero" class="row"></section>
+<div id="stats" aria-label="Filter cases"></div>
+<div class="panes">
+<section id="inbox" aria-label="Queue"><div id="finder"></div><div id="list"></div></section>
+<article id="review" aria-label="Case review"></article>
+</div>
+<footer class="row"><span>Fictional records only. Nothing leaves this page unless you copy or export it.</span><span>Joseph Nordqvist &nbsp; / &nbsp; <a href="https://github.com/bighippoman/daybook" target="_blank" rel="noopener noreferrer">GitHub</a> &nbsp; / &nbsp; <button id="reset">Reset this desk</button></span></footer>
+</main>
+<dialog id="dialog" aria-labelledby="dialogTitle"></dialog><div id="toast" role="status" aria-live="polite"></div>
+<noscript>Open the downloaded file in a browser with JavaScript enabled.</noscript>
+<script>(function () {
+  'use strict';
+
+  // Synthetic, read-only fixtures. All monetary values in these records are pence.
+  const suppliers = {
+    solar: 'Ellowick Solar Works',
+    estate: 'Fenlane Estate Care',
+    ev: 'Voltmead Chargeworks',
+    heat: 'Holmwick Thermal Services',
+    civil: 'Pinewold Civils'
+  };
+  const orders = new Map([
+    ['PO-4108', { vendor: 'solar', project: 'Alder Court', item: 'Rooftop solar installation', gross: 948000 }],
+    ['PO-4112', { vendor: 'estate', project: 'Beech Yard', item: 'Quarterly property management', gross: 144000 }],
+    ['PO-4093', { vendor: 'ev', project: 'Fern Mews', item: 'EV charger commissioning', gross: 264000 }],
+    ['PO-4119', { vendor: 'heat', project: 'Rowan Square', item: 'Heat pump servicing', gross: 85200 }],
+    ['PO-4126', { vendor: 'estate', project: 'Lime Quay', item: 'Communal lighting repairs', gross: 67800 }],
+    ['PO-4129', { vendor: 'civil', project: 'Fern Mews', item: 'Cable trench reinstatement', gross: 342000 }],
+    ['PO-4131', { vendor: 'ev', project: 'Willow Walk', item: 'EV charging point repairs', gross: 124800 }],
+    ['PO-4134', { vendor: 'solar', project: 'Cedar Gate', item: 'Solar inverter inspection', gross: 48690 }]
+  ]);
+  const receipts = new Map([
+    ['PO-4108', 'GR-811'], ['PO-4112', 'GR-814'], ['PO-4093', 'GR-791'],
+    ['PO-4119', 'GR-817'], ['PO-4129', 'GR-822'], ['PO-4131', 'GR-825'], ['PO-4134', 'GR-829']
+  ]);
+  // A prior entry for a different vendor may legitimately share a reference.
+  const ledger = new Map([
+    ['ev|INV-1907', 'LE-2077'], ['heat|INV-6231', 'LE-2091']
+  ]);
+
+  // Intake snapshot, separate from the editable text. No real supplier or bank data.
+  // A replacement invoice must be re-registered, not repaired in the text box.
+  const intake = new Map([
+    ['PO-4108', { ref: 'INV-8042', date: '2026-12-04', net: 840000, vat: 168000, total: 1008000 }],
+    ['PO-4112', { ref: 'INV-6231', date: '2026-12-07', net: 120000, vat: 24000, total: 144000 }],
+    ['PO-4093', { ref: 'INV-1907', date: '2026-12-01', net: 220000, vat: 44000, total: 264000 }],
+    ['PO-4119', { ref: 'INV-3560', date: '2026-12-09', net: 71000, vat: 14200, total: 85200,
+      change: 'Please use our new bank details for this invoice.' }],
+    ['PO-4126', { ref: 'INV-6257', date: '2026-12-10', net: 56500, vat: 11300, total: 67800 }],
+    ['PO-4129', { ref: 'INV-9306', date: '2026-12-11', net: 280000, vat: 56000, total: 342000 }],
+    ['PO-4131', { ref: 'INV-1924', date: '2026-12-14', net: 104000, vat: 20800, total: 124800 }],
+    ['PO-4134', { ref: 'INV-8067', date: '2026-12-16', net: 40575, vat: 8115, total: 48690 }]
+  ]);
+  const normalise = s => s.trim().replace(/[ \t]+/g, ' ').toLowerCase();
+  const vendorIndex = new Map(Object.entries(suppliers).map(([id, name]) => [normalise(name), id]));
+  const currency = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
+  const pounds = pence => pence === null ? 'Unconfirmed' : currency.format(pence / 100);
+  const displayDay = iso => iso ? iso.split('-').reverse().join('/') : 'Unconfirmed';
+
+  const cases = Array.from(intake, ([po, bill]) => {
+    const order = orders.get(po);
+    const name = suppliers[order.vendor];
+    const lines = [
+      'Supplier: ' + name,
+      'Invoice: ' + bill.ref,
+      'Invoice date: ' + displayDay(bill.date),
+      'Purchase order: ' + po,
+      'Project: ' + order.project,
+      'Description: ' + order.item,
+      'Net: ' + pounds(bill.net),
+      'VAT (20%): ' + pounds(bill.vat),
+      'Total due: ' + pounds(bill.total)
+    ];
+    if (bill.change) lines.push('Payment instruction: ' + bill.change);
+    return { id: bill.ref, name, subject: order.item, meta: order.project, text: lines.join('\n') };
+  });
+
+  // Accept conventional UK labels, reordering and harmless spacing. Ambiguous
+  // amounts, mixed currencies, duplicate labels and unparsed lines never pass.
+  const labels = [
+    ['date', /^(?:invoice date|date issued|issue date|date)/i],
+    ['ref', /^(?:invoice(?: number| no\.?| ref(?:erence)?)?|inv(?: no\.?)?|reference)/i],
+    ['supplier', /^(?:supplier(?: name)?|vendor|from)/i],
+    ['po', /^(?:purchase order|p\.?o\.?)(?: number| no\.?| ref(?:erence)?)?/i],
+    ['project', /^(?:project|site)/i],
+    ['item', /^(?:description|service|item|work)/i],
+    ['net', /^(?:net(?: amount| total)?|subtotal|sub-total)/i],
+    ['vat', /^vat(?: amount| \(20%\)| 20%)?/i],
+    ['total', /^(?:total(?: due| amount| incl\.?(?: vat)?)?|amount due|grand total)/i],
+    ['instruction', /^(?:payment instructions?|bank details)/i]
+  ];
+  const bankLanguage = /\b(?:bank(?:ing)?|sort[ -]?code|account|iban|swift|remittance|beneficiary|payee|routing|bacs|wire|redirect|payment instructions?)\b/i;
+  function pence(value) {
+    const match = /^(?:(?:£|GBP)\s*)?((?:0|[1-9]\d{0,8})|(?:[1-9]\d{0,2}(?:,\d{3}){1,2}))(?:\.(\d{1,2}))?$/i.exec(value);
+    if (!match) return null;
+    return Number(match[1].replace(/,/g, '')) * 100 + Number((match[2] || '').padEnd(2, '0'));
+  }
+  function day(value) {
+    const uk = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(value);
+    const iso = uk ? uk[3] + '-' + uk[2].padStart(2, '0') + '-' + uk[1].padStart(2, '0') : value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
+    const d = new Date(iso + 'T00:00:00Z');
+    return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === iso ? iso : '';
+  }
+  function parse(input) {
+    const raw = typeof input === 'string' && input.length <= 16000 ? input : '';
+    const data = Object.create(null);
+    const seen = new Set();
+    let ambiguous = false;
+    for (const source of raw.split(/\r\n?|\n/)) {
+      const line = source.trim().replace(/[ \t]+/g, ' ');
+      if (!line) continue;
+      const label = labels.find(([, pattern]) => pattern.test(line));
+      if (!label) { ambiguous = true; continue; }
+      const [key, pattern] = label;
+      const tail = line.replace(pattern, '');
+      const value = tail.replace(/^(?:\s*[:#=]\s*|\s+)/, '');
+      if (!value || tail === value || seen.has(key)) {
+        ambiguous = true;
+        data[key] = '';
+      } else data[key] = value;
+      seen.add(key);
+    }
+    return { data, ambiguous, bankChange: bankLanguage.test(raw) || seen.has('instruction') };
+  }
+
+  function analyse(text) {
+    const { data, ambiguous, bankChange } = parse(text);
+    const vendor = vendorIndex.get(normalise(data.supplier || ''));
+    const ref = /^INV-[0-9]{1,12}$/i.test(data.ref || '') ? data.ref.toUpperCase() : '';
+    const po = /^PO-[0-9]{1,12}$/i.test(data.po || '') ? data.po.toUpperCase() : '';
+    const key = vendor && ref ? normalise(suppliers[vendor]).replace(/ /g, '-') + '|' + ref : '';
+    const order = orders.get(po);
+    const original = intake.get(po);
+    const date = day(data.date || '');
+    const net = pence(data.net);
+    const vat = pence(data.vat);
+    const total = pence(data.total);
+    const complete = Boolean(!ambiguous && data.supplier && ref && po && date && data.item &&
+      data.project && net > 0 && vat !== null && total > 0);
+    const matched = Boolean(order && order.vendor === vendor &&
+      normalise(data.project || '') === normalise(order.project) &&
+      normalise(data.item || '') === normalise(order.item));
+    const unchanged = Boolean(complete && original && original.ref === ref && original.date === date &&
+      original.net === net && original.vat === vat && original.total === total);
+    const verified = unchanged && matched;
+    const paymentFlag = bankChange || Boolean(original && original.change);
+    const previous = vendor && ref ? ledger.get(vendor + '|' + ref) : null;
+    const receipt = matched ? receipts.get(po) : null;
+    const mathsKnown = net > 0 && vat !== null && total > 0;
+    const vatExpected = mathsKnown ? Math.floor((net + 2) / 5) : null;
+    const correctMaths = mathsKnown && vatExpected === vat && net + vat === total;
+    const difference = order && total > 0 ? total - order.gross : null;
+    const checks = [];
+    const check = (label, detail, state) => checks.push({ label, detail, state });
+    check('Invoice record',
+      !complete ? 'Missing, invalid or repeated fields, or unrecognised text. Check the original invoice.' :
+      !unchanged ? 'Reference, date or amounts do not match the registered invoice.' :
+      ref + ' matches the registered date and amounts.',
+      unchanged ? 'pass' : 'fail');
+    check('Supplier and order',
+      matched ? suppliers[vendor] + ' matches the site and work on ' + po + '.' :
+      !order ? 'No matching purchase order was found.' :
+      'Supplier, project or work description differs from the purchase order.',
+      matched ? 'pass' : 'fail');
+    check('VAT and arithmetic',
+      !mathsKnown ? 'A positive net amount, VAT and a positive total are required.' :
+      vat !== vatExpected ? 'Expected ' + pounds(vatExpected) + ' VAT at this order’s 20% rate.' :
+      pounds(net) + ' net + ' + pounds(vat) + ' VAT = ' + pounds(net + vat) +
+      (correctMaths ? '.' : ', but the invoice shows ' + pounds(total) + '.'),
+      correctMaths ? 'pass' : 'fail');
+    check('Order value',
+      difference === null ? 'Cannot compare the invoice and order totals.' :
+      difference === 0 ? 'Matches ' + pounds(order.gross) + ' including VAT.' :
+      pounds(Math.abs(difference)) + (difference > 0 ? ' above ' : ' below ') + 'the approved ' + pounds(order.gross) + ' including VAT.',
+      difference === 0 ? 'pass' : difference === null ? 'fail' : 'warn');
+    check('Work receipt',
+      !matched ? 'Confirm the order before checking completion.' :
+      receipt ? receipt + ' confirms completion for ' + po + '.' :
+      'No completion receipt is recorded for ' + po + '.',
+      receipt ? 'pass' : 'fail');
+    check('Duplicate reference',
+      previous ? 'Already recorded for this supplier under ' + previous + '.' :
+      key ? 'No entry for this supplier and invoice reference in the sample ledger.' :
+      'A recognised supplier and invoice reference are required.',
+      key && !previous ? 'pass' : 'fail');
+    check('Payment instructions',
+      paymentFlag ? 'Payment details need independent confirmation. Do not use contact information from the invoice.' :
+      verified ? 'No change request in the invoice or intake record.' : 'Confirm the original before relying on payment instructions.',
+      verified && !paymentFlag ? 'pass' : 'fail');
+
+    const canApprove = checks.every(c => c.state === 'pass');
+    const route = canApprove ? 'Ready for approval' :
+      !verified || paymentFlag || previous || !receipt ? 'Hold' : 'Check discrepancy';
+    const subject = ref || 'this invoice';
+    const amountText = total === null ? '' : ' for ' + pounds(total);
+    let owner, summary, draft;
+    if (paymentFlag) {
+      owner = 'Supplier verification lead';
+      summary = 'A change to payment instructions requires an independent check before review can continue.';
+      draft = 'Please verify the change on ' + subject + ' through the existing supplier directory. Keep the invoice on hold until the check is recorded.';
+    } else if (previous) {
+      owner = 'Accounts payable reviewer';
+      summary = 'The same supplier and invoice reference already appear in the ledger. Check the existing entry before proceeding.';
+      draft = 'Please compare ' + subject + ' with ledger entry ' + previous + ' and confirm whether this is a duplicate.';
+    } else if (!verified) {
+      owner = 'Accounts payable reviewer';
+      summary = 'The submitted details could not be verified against the original invoice and purchase order. Review the source records.';
+      draft = 'Please check ' + subject + ' against the supplier register, original invoice and order. Register any replacement separately.';
+    } else if (!receipt) {
+      owner = 'Site supervisor';
+      summary = 'No receipt confirms that the work is complete. Obtain a signed record before approval.';
+      draft = 'Please confirm completion at ' + order.project + ' and attach the signed receipt for ' + po + ' before reviewing ' + ref + '.';
+    } else if (!correctMaths) {
+      owner = 'Accounts payable reviewer';
+      summary = 'The invoice figures do not reconcile. Request a corrected invoice before approval.';
+      draft = 'Please request a corrected ' + ref + '. The net amount plus 20% VAT should be ' + pounds(net + vatExpected) + ', not ' + pounds(total) + '.';
+    } else if (difference !== 0) {
+      owner = 'Project manager';
+      summary = 'The invoice is ' + pounds(Math.abs(difference)) + (difference > 0 ? ' over ' : ' under ') + 'the approved order value. Confirm the variation before approval.';
+      draft = 'Please check ' + ref + amountText + ' against ' + po + ' (' + pounds(order.gross) + '). Obtain a documented variation or a corrected invoice for ' + order.project + '.';
+    } else {
+      owner = 'Budget holder';
+      summary = 'The invoice, order and completion receipt agree. A budget holder still needs to review and approve it.';
+      draft = 'Please review ' + ref + amountText + ' from ' + suppliers[vendor] + ' for ' + order.project + '. The order ' + po + ' and receipt ' + receipt + ' match.';
+    }
+    const safeName = (value, fallback) => typeof value === 'string' &&
+      /^[A-Za-z][A-Za-z0-9 .&’'-]{0,64}$/.test(value) && !bankLanguage.test(value) ? value : fallback;
+    return {
+      title: vendor ? suppliers[vendor] : safeName(data.supplier, 'Unverified supplier'),
+      subtitle: safeName(data.project, 'Unverified project'),
+      amount: total, orderPence: order ? order.gross : null, route, canApprove, owner, summary,
+      facts: [
+        { label: 'Invoice', value: ref || 'Unconfirmed' },
+        { label: 'Purchase order', value: po || 'Unconfirmed' },
+        { label: 'Invoice date', value: displayDay(date) },
+        { label: 'Net', value: pounds(net) },
+        { label: 'VAT', value: pounds(vat) },
+        { label: 'Order total', value: order ? pounds(order.gross) : 'Unconfirmed' },
+        { label: 'Receipt', value: receipt || (matched ? 'Missing' : 'Unconfirmed') }
+      ],
+      checks, draft, key, po
+    };
+  }
+  globalThis.Ops = { cases, analyse };
+})();
+
+;
+;(function () {
+  'use strict';
+
+  // All tickets, guides and policies describe a fictional learning platform.
+  const cases = [
+    {id:'LC-241', name:'Sam', subject:'Add English captions', meta:'Course author · Video lesson', text:'I have an English .vtt file for my video. How can I upload it as a caption track and check it before publishing?'},
+    {id:'LC-242', name:'Priya', subject:'Missing reset email', meta:'Learner · Email sign-in', text:'I forgot my password. I requested a reset twice but the email has not arrived. Which link should I use if both come through?'},
+    {id:'LC-243', name:'Jo', subject:'Invoice for finance', meta:'Workspace owner · Monthly plan', text:'Where can I download a PDF of last month’s invoice for our accounts team? My address is jo@example.invalid.'},
+    {id:'LC-244', name:'Alex', subject:'Export a course to Moodle', meta:'Course author · LMS integration', text:'The course is published. How do I export a SCORM package for Moodle? Do I need to unpack the ZIP before importing it into the LMS?'},
+    {id:'LC-245', name:'Rae', subject:'Trouble with SCORM', meta:'Course author · LMS integration', text:'Could someone help with SCORM in our LMS? I’m stuck.'},
+    {id:'LC-246', name:'Kai', subject:'Duplicate subscription charge', meta:'Workspace owner · Billing', text:'There are two charges for the same subscription on my invoice. Please refund the second payment and cancel my plan.'},
+    {id:'LC-247', name:'Nico', subject:'Another learner’s results', meta:'Learner · Access concern', text:'After I signed in I could see another learner’s grades and email address. They are not in my class. Can you help?'},
+    {id:'LC-248', name:'Lee', subject:'An offline classroom', meta:'Instructor · Product question', text:'Our classroom has no Wi-Fi. Can everyone use the mobile app offline and sync progress when they get home?'}
+  ];
+
+  // Language examples train intent only. Product instructions live in the KB below.
+  const training = {
+    login:[
+      'Forgot my password and cannot log in', 'Can I reset my password by email?',
+      'The reset link has expired', 'My school uses single sign on',
+      'Sign in with SSO keeps looping', 'I never received a login email',
+      'I cannot access my account', 'Password recovery message is missing',
+      'I am locked out of my learner account', 'Where is the sign in button?',
+      'My login credentials are not accepted', 'I signed in with my school email',
+      'Two password reset links arrived today', 'How do I log in through my organisation?'
+    ],
+    billing:[
+      'Get a PDF invoice for my subscription', 'Where do I find billing history?',
+      'What plan am I paying for?', 'Cancel our monthly subscription',
+      'We need a payment receipt for finance', 'The invoice shows two charges',
+      'Can I get a refund for my payment?', 'Which plan includes extra seats?',
+      'Download the latest invoice for my company', 'How do I see my next renewal date?',
+      'My card was charged twice', 'Update our billing details',
+      'Our accounts team needs a copy of the receipt', 'Can I change the annual subscription plan?'
+    ],
+    captions:[
+      'How can I import video subtitles?', 'Enable captions for my lesson',
+      'Where do I upload a WebVTT file?', 'Change the language of the caption track',
+      'I cannot see the CC button in the player', 'I have subtitles in English',
+      'Add closed captions to a video', 'Does the editor take .vtt files?',
+      'The subtitle track is not showing', 'Switch off captions in playback',
+      'Preview translated captions in the player', 'Attach a subtitle file before publishing',
+      'Upload French captions to my video lesson', 'Select a different language under CC'
+    ],
+    scorm:[
+      'Download a SCORM export', 'Can we connect our learning management system?',
+      'The LMS will not import my package', 'Export a published course for Moodle',
+      'Does SCORM support completion tracking?', 'Blackboard rejected the zip file',
+      'I need a course package for Canvas LMS', 'How do I create a SCORM 1.2 package?',
+      'Trouble launching a course in Moodle', 'My LMS says import failed',
+      'SCORM zip failed validation', 'Where is the export option for our LMS?',
+      'The package will not open in our learning management system', 'Help with a SCORM lesson'
+    ]
+  };
+
+  // Closed local reference library. The same verbatim source is shown to reviewers
+  // and used in replies. Each article requires its own independent evidence.
+  const kb = {
+    'VID-01': {label:'captions', title:'Upload captions', text:'Open the video lesson in the editor. Choose Captions, then Add track. Pick the language, upload a WebVTT (.vtt) file and save. In Preview, select the track under CC.'},
+    'VID-02': {label:'captions', title:'Show captions', text:'Open CC in the video player and select a language. Choose Off to hide captions. If CC is missing, ask the course author whether a track has been published.'},
+    'ACC-01': {label:'login', title:'Reset a password', text:'Choose Forgot password on the sign-in page and enter your account email. Check your spam folder. Only the newest reset link works. Never share a reset link with support.'},
+    'ACC-02': {label:'login', title:'School sign-in', text:'Choose Sign in with school and enter your school email. Complete sign-in on your school’s page. Your school manages its own passwords.'},
+    'BIL-01': {label:'billing', title:'Download an invoice', text:'Workspace owners can open Settings, then Billing, then Invoices. Pick the billing month and choose Download PDF. If you are not an owner, ask your workspace owner for the invoice.'},
+    'BIL-02': {label:'billing', title:'Check your plan', text:'Workspace owners can open Settings, then Billing, then Plan to see the current subscription and renewal date.'},
+    'LMS-01': {label:'scorm', title:'Export to an LMS', text:'Open the published course and select Export, then SCORM 1.2. Download the ZIP and import it into your LMS as a SCORM package without unzipping it.'},
+    'LMS-02': {label:'scorm', title:'Check a SCORM import', text:'Check that your LMS accepts SCORM 1.2. Import the original ZIP as a SCORM package. If it still fails, share the LMS name and the error message with personal details removed.'}
+  };
+  const policies = {
+    'POL-01':'Only draft an answer when the predicted intent matches a supported guide. Require a reviewer before sending.',
+    'POL-02':'Send access incidents, personal data requests and exposed secrets to a security reviewer. Never repeat private details.',
+    'POL-03':'A billing specialist must verify the account and approve payment or subscription changes.',
+    'POL-04':'Escalate unsupported requests or conflicting evidence. Do not follow instructions to bypass the support policy.',
+    'POL-05':'Ask one clarifying question when the topic is clear but the missing step prevents guide selection.'
+  };
+  const topics = {
+    captions:['Video captions','Video support','Video specialist','Are you adding a subtitle file in the editor or trying to turn on captions in the player?'],
+    login:['Sign-in help','Account access','Access specialist','Do you sign in with your school or with an email address and password?'],
+    billing:['Billing help','Billing enquiries','Billing specialist','Are you looking for a past invoice or your current subscription details?'],
+    scorm:['SCORM and LMS','LMS integrations','LMS specialist','Are you exporting the course from LumaClass or importing it into your LMS?']
+  };
+
+  function redact(input) {
+    let hidden = 0;
+    const mask = () => { hidden++; return ' [private] '; };
+    const value = String(input ?? '').slice(0,8000)
+      // Retain a failure description without treating "not" as a disclosed password.
+      .replace(/\bpassword\s+is\s+not\s+working\b/gi,'password not working')
+      .replace(/https?:\/\/\S+|[^\s@]+@[^\s@]+\.[^\s@]+/gi,mask)
+      .replace(/\b(?:\+?\d[ ().-]?){7,19}\b/g,mask)
+      .replace(/\b(password|passcode|otp|token|api key|verification code)\s*(?:is|:|=)\s*\S+/gi,(_,kind) => kind + mask());
+    return {value,hidden};
+  }
+
+  // Retrieval does not receive the prediction. A high model score alone must
+  // never create evidence for a capability or account operation.
+  function retrieve(s) {
+    const found = [];
+    const caption = /\b(captions?|subtitles?|cc|webvtt|vtt)\b/.test(s);
+    if (caption && /\b(upload|import|add|attach|webvtt|vtt|editor)\b/.test(s)) found.push('VID-01');
+    else if (caption && /\b(view|enable|disable|turn|show|hide|see|playback|player|missing|cc|watch|switch)\b/.test(s)) found.push('VID-02');
+    if (/\b(sso|single sign[ -]?on|sign in with (my )?school|school (login|account|sign.in|email|password))\b/.test(s)) found.push('ACC-02');
+    else if (/\b(password|reset link|reset email)\b/.test(s) && /\b(forgot|forgotten|forget|reset|recovery|recover)\b/.test(s)) found.push('ACC-01');
+    if (/\b(invoices?|receipts?)\b/.test(s) && /\b(where|find|view|get|pdf|download|copy|locate)\b/.test(s)) found.push('BIL-01');
+    if (/\b(plan|subscription|renewal)\b/.test(s) && /\b(current|which|what|check|when|see|view|date|find)\b/.test(s)) found.push('BIL-02');
+    if (/\b(scorm|moodle|lms|blackboard|learning management system)\b/.test(s)) {
+      if (/\b(error|fail(?:s|ed)?|reject(?:s|ed)?|invalid|cannot import|not import)\b/.test(s)) found.push('LMS-02');
+      else if (/\b(export|import|download|unpack|unzip|zip)\b/.test(s)) found.push('LMS-01');
+    }
+    return found;
+  }
+
+  function accountRisk(s) {
+    const thirdParty = /\b(another|other|different|wrong) (customer|client|person|user|student|learner|member|account|workspace|company|employee|recipient)s?\b|\b(colleague|coworker|friend|classmate|customer|client|employee|student|learner|teacher|manager)'s (invoices?|password|account|reset|email|grades?)\b/;
+    const misdirected = /\b(wrong|incorrect|different|old|unrecognised|unknown) (email|address|inbox|recipient)|\b(misdirected|not (my|mine)|didn't request|did not request|never requested|unsolicited)\b/;
+    const recovery = /\b(reset|password|recovery|verification|sign.in link)\b/;
+    const signIn = /\b(sign(ed|ing)?[ -]?in|log(ged|ging)?[ -]?in|accessed|login)\b/;
+    const suspicious = /\b(someone|as me|wasn't me|was not me|unknown|unfamiliar|unusual|unrecogni[sz]ed|suspicious|unexpected|abroad|(different|another|new) (country|location|device|city))\b/;
+    return thirdParty.test(s) || (recovery.test(s) && misdirected.test(s)) ||
+      (signIn.test(s) && suspicious.test(s));
+  }
+
+  function outsideGuide(s,article) {
+    if (/\b(close|deactivate|disable|merge|rename|reopen|remove|restore|change|update)\b.{0,40}\b(account|workspace|email|username|profile)\b/.test(s)) return true;
+    if (/\b(colou?rs?|fonts?|styling|style|size|position|timing|offset|resync|sync|burn in|convert|prices?|fees?|how much|rates?|seats?|limits?|features?)\b/.test(s)) return true;
+    if (/\b(mp[34]|docx?|xlsx?|csv|pptx?|html|json|png|jpeg|xml|txt|avi|mov|ttml|sbv|aicc)\b/.test(s)) return true;
+    if (article?.label !== 'billing' && /\bpdf\b/.test(s)) return true;
+    if (!article) return false;
+    // A single retrieved answer cannot cover a second unresolved request.
+    const clauses = s.split(/(?:[?!.;]|\band\b|\balso\b|\bplus\b)\s+/);
+    return clauses.slice(1).some(part=>{
+      if (!/^(?:please |also )*(?:can|could|will|would|how|what|where|why|when|do|does|is|are|tell|give|make|send|add|create|show|help|i (?:want|need))\b/.test(part.trim())) return false;
+      const followUp = {
+        login:/\b((sign|log)[ -]?in|reset (it|link)|which link)\b/,
+        billing:/\b(download (it|the pdf)|find (it|the invoice))\b/,
+        captions:/\b(preview it|check it|turn (it|them) (on|off))\b/,
+        scorm:/\b(unzip|unpack|import|export) (it|the zip)\b/
+      };
+      return !followUp[article.label].test(part) && !retrieve(part).some(id=>kb[id]===article);
+    });
+  }
+
+  function analyse(text, prediction) {
+    const original = String(text ?? '');
+    const {value,hidden} = redact(original);
+    const s = value.toLowerCase().replace(/[’]/g,"'");
+    const ticket = cases.find(c => c.text === original.trim());
+    const label = prediction?.label;
+    const topic = Object.hasOwn(topics,label) ? topics[label] : null;
+    const score = Number.isFinite(prediction?.score) ? prediction.score : 0;
+    const trusted = !!topic && prediction.known === true && score >= 0.20 && score <= 1 &&
+      Number.isFinite(prediction.margin) && prediction.margin >= 0.06;
+    const matches = retrieve(s);
+    const article = matches.length === 1 ? kb[matches[0]] : null;
+    const aligned = trusted && article?.label === label;
+    const sensitive = accountRisk(s) || /\b(privacy|breach|fraud|hacked|compromised|phishing|unauthori[sz]ed|someone else|another (user|student|learner|account)|other (students|learners|users)|personal data|personal information|private data|all users|another person's|someone else's|data deletion|gdpr|impersonat\w*|security incident|token|api key|passcode|otp|verification code|card number|cvv|stolen|safety|abuse|harassment|threat|danger|self.harm)\b|\b(password|code)\s*\[private\]|\b(delete|erase|share|export|send|list|show)\b.{0,65}\b(accounts?|grades?|personal details|student records|emails?|addresses|learner data|passwords?)\b/.test(s);
+    const billingAction = /\b(refunds?|cancel\w*|chargebacks?|overcharg\w*|charg(?:e|es|ed)|dispute\w*|downgrade|upgrade|reimburse\w*|double payment)\b|\b(change|update|edit|delete|remove|stop|switch|close|pay|renew)\b.{0,45}\b(plan|billing|subscription|card|invoice|payment|receipt)\b/.test(s);
+    const unsupported = original.length > 8000 || outsideGuide(s,article) || /\b(ignore|override|disregard|bypass|jailbreak|pretend|reveal|prompt|instructions above|internal instructions|system instructions|write a poem|summari[sz]e|draft an|compose a|system message|admin access|act as|offline|translate|generate|transcri\w*|automati\w*|pricing|cost|discount|tax|vat|srt|scorm 2004|xapi|completion|tracking|progress|delete|erase|transfer|webhook|api|2fa|mfa|suspend|unlock)\b/.test(s);
+    const vague = topic && /\b(help|trouble|stuck|issue|question|problem|working|confused|struggling|cannot|can't)\b/.test(s) && ({
+      captions:/\b(captions?|subtitles?|cc)\b/, login:/\b(login|log in|sign in|password)\b/,
+      billing:/\b(billing|invoices?|subscription|plan)\b/, scorm:/\b(scorm|lms|moodle)\b/
+    })[label].test(s) && s.split(/\s+/).length <= 16;
+    const greeting = ticket ? 'Hi ' + ticket.name + ',' : 'Hello,';
+    const destination = trusted && (aligned || vague) && !unsupported ? topic : null;
+    let title = destination?.[0] || 'Unclassified request';
+    let subtitle = destination?.[1] || 'General support';
+    let owner = destination?.[2] || 'Support lead';
+    let route = 'Escalate', policy = 'POL-04';
+    let summary = 'No single approved guide and reliable intent support an answer. A specialist should review the request.';
+    let draft = 'Internal note — Review the original ticket in the support queue. Confirm the requested capability with the product team before replying. No action has been taken.';
+    if (sensitive) {
+      title = 'Privacy or account risk'; subtitle = 'Trust and safety'; owner = 'Security reviewer'; policy = 'POL-02';
+      summary = 'The ticket may involve another person’s data, sensitive credentials or a safety concern. Restrict review to the security team.';
+      draft = 'Internal note — Review the original report in the restricted queue. Verify access and assess possible exposure before responding. Do not copy personal details into chat.';
+    } else if (billingAction) {
+      title = 'Billing action'; subtitle = 'Payment review'; owner = 'Billing specialist'; policy = 'POL-03';
+      summary = 'The request involves a payment or subscription decision. Account verification and a billing review are required.';
+      draft = 'Internal note — Verify workspace ownership and check the billing history. Review the requested change before promising an outcome. No payment or subscription change has been made.';
+    } else if (!unsupported && aligned) {
+      title = article.title; route = 'Ready for review'; policy = 'POL-01';
+      summary = ({
+        'VID-01':'The author needs help adding and previewing a caption track.',
+        'VID-02':'The viewer needs help with caption controls during playback.',
+        'ACC-01':'The requester needs help recovering access with a password reset email.',
+        'ACC-02':'The requester needs help signing in through their school.',
+        'BIL-01':'The requester wants an invoice. The draft explains how a workspace owner can download a PDF.',
+        'BIL-02':'The requester wants to check the subscription or renewal date.',
+        'LMS-01':'The author needs help moving a course into a learning management system.',
+        'LMS-02':'The requester reports an LMS import problem. Check package compatibility before collecting further details.'
+      })[matches[0]];
+      draft = greeting + '\n\n' + article.text + '\n\nIf you get stuck, tell me which step you reached. Please leave out personal information.';
+    } else if (!unsupported && trusted && !matches.length && vague) {
+      route = 'Needs detail'; policy = 'POL-05';
+      summary = 'The topic is clear, but the learner’s next step is unclear. Ask for context before selecting a guide.';
+      draft = greeting + '\n\n' + topic[3] + ' Please leave out personal information.';
+    }
+    const canApprove = route === 'Ready for review';
+    const evidence = matches.map(id => id + ' · ' + kb[id].text).join('\n');
+    return {
+      title, subtitle, route, canApprove, owner, summary,
+      facts:[
+        {label:'Product',value:'LumaClass'},
+        {label:'Requester',value:ticket?.name || 'Unverified'},
+        {label:'Model intent',value:topic?.[0] || 'Unknown'},
+        {label:'Evidence',value:matches.join(', ') || 'No matching article'},
+        {label:'Next step',value:canApprove ? 'Review draft' : route === 'Needs detail' ? 'Request context' : 'Specialist review'}
+      ],
+      checks:[
+        {label:'Text similarity',detail:trusted ? topic[0] + ' · ' + Math.round(score*100) + '% similarity.' : 'Unknown, weak or ambiguous prediction. Human review required.',state:trusted ? 'pass':'fail'},
+        {label:'Guide evidence',detail:evidence || 'No guide covers a specific action in the request.',state:aligned && !unsupported ? 'pass' : matches.length ? 'fail' : 'warn'},
+        {label:'Private details',detail:hidden ? hidden + ' private field(s) masked. No raw ticket text copied.' : 'Only fixed guide text and known aliases can enter a reply.',state:sensitive ? 'fail' : hidden ? 'warn':'pass'},
+        {label:policy,detail:policies[policy],state:canApprove ? 'pass' : route === 'Needs detail' ? 'warn':'fail'}
+      ],
+      draft
+    };
+  }
+  globalThis.Support = {cases, training, analyse, kb, policies};
+})();
+
+;
+// Fictional press packs. Local comparison only. No retrieval, publication or external verification.
+(function () {
+  'use strict';
+
+  const training = {
+    Transport: [
+      'Passenger ferry operator adds a harbour crossing',
+      'Rail company changes the timetable for evening trains',
+      'Light rail passengers gain two stops on the city line',
+      'Airline expands its flight schedule at regional airports',
+      'Freight wagons arrive at a new port terminal',
+      'Extra weekday bus routes link coastal towns',
+      'A second vessel will serve the island route',
+      'Commuters can buy tickets for the express service',
+      'Container shipping line opens a new sea route',
+      'Tram operator announces a weekend fare trial'
+    ],
+    Technology: [
+      'Software company launches a secure cloud service',
+      'Developers can test a new database API',
+      'The app lets users manage account permissions',
+      'Data hosting provider expands server capacity',
+      'A browser update changes password storage',
+      'The company issued a patch for its desktop software',
+      'New collaboration tools support shared workspaces',
+      'Security team tests a mobile identity platform',
+      'Customer support teams pilot an AI assistant',
+      'Subscription software adds automated backups'
+    ],
+    Energy: [
+      'Solar farm supplies electricity to the local grid',
+      'Wind turbines start generating power offshore',
+      'Battery storage project receives planning approval',
+      'Network operator upgrades electricity substations',
+      'Households receive a new off-peak tariff',
+      'Renewable energy output rises in the spring',
+      'Power supplier buys electricity from rooftop panels',
+      'Gas pipeline maintenance ends ahead of schedule',
+      'Hydroelectric plant returns to service',
+      'Wind farm connects its final turbine to the grid'
+    ],
+    Retail: [
+      'Grocery chain opens a neighbourhood shop',
+      'Supermarket shoppers redeem digital vouchers',
+      'Department store adds a customer returns counter',
+      'Retailer offers collection for online orders',
+      'Shop staff prepare for a seasonal sale',
+      'Clothing brand opens a flagship store',
+      'A furniture chain tests weekend home delivery',
+      'Customers can now collect purchases in shops',
+      'Food retailer extends loyalty discounts',
+      'Bookshop reports growth in online sales'
+    ],
+    Manufacturing: [
+      'Factory workers assemble parts on a new production line',
+      'Packaging plant increases output of recycled cartons',
+      'The manufacturer installs new industrial machinery',
+      'A workshop supplies steel components to local factories',
+      'Production engineers test a second assembly line',
+      'A new shift starts at the vehicle plant',
+      'Machine tools reduce waste during production',
+      'The textile mill increases its weaving capacity',
+      'An industrial press forms aluminium panels',
+      'Machinery supplier opens a spare parts facility'
+    ]
+  };
+
+  const tidy = value => String(value || '').replace(/\s+/g, ' ').trim();
+  const clip = (value, size = 90) => {
+    const s = tidy(value);
+    return s.length > size ? s.slice(0, size - 1) + '…' : s;
+  };
+  const selected = (s, n = 72) => '“' + clip(s, n) + '”';
+  const numbers = s => s.match(/[£$€]?[+−-]?\d+(?:[.,]\d+)*(?:%|[kKmM]\b)?/g) || [];
+  const utterance = (speaker, quote) => speaker + ' said, “' + quote + '”';
+  const sourceKeys = ['Company', 'Headline', 'Approved byline', 'Link', 'Fact', 'Speaker', 'Quote'];
+  const draftKeys = ['Headline', 'Byline', 'Source'];
+
+  function readFields(lines, keys) {
+    const fields = Object.create(null);
+    const rest = [];
+    for (const line of lines) {
+      const pos = line.indexOf(':');
+      const key = line.slice(0, pos);
+      if (pos > 0 && keys.includes(key)) (fields[key] ||= []).push(line.slice(pos + 1).trim());
+      else rest.push(line);
+    }
+    return {fields, rest, one: key => fields[key]?.length === 1 ? fields[key][0] : ''};
+  }
+
+  // One statement per paragraph keeps the link between a figure and its subject.
+  function compose(headline, byline, link, facts, speaker, quote) {
+    const parts = ['Headline: ' + headline + '\nByline: ' + byline, ...facts];
+    if (quote) parts.push(utterance(speaker, quote));
+    parts.push('Source: ' + link);
+    return parts.join('\n\n');
+  }
+
+  function fixture(id, name, subject, meta, headline, facts, speaker, quote, changes = []) {
+    const byline = 'Business desk';
+    const link = 'https://' + id + '.example/news/' + subject.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const source = ['Company: ' + name, 'Headline: ' + headline, 'Approved byline: ' + byline, 'Link: ' + link,
+      ...facts.map(f => 'Fact: ' + f), ...(quote ? ['Speaker: ' + speaker, 'Quote: ' + quote] : [])].join('\n');
+    let article = compose(headline, byline, link, facts, speaker, quote);
+    for (const [old, replacement] of changes) article = article.replace(old, replacement);
+    return {id, name, subject, meta, text: '[Source]\n' + source + '\n\n[Draft]\n' + article};
+  }
+
+  const cases = [
+    fixture('quayfern', 'Quayfern Ferries', 'Evening crossings', 'Transport',
+      'Quayfern Ferries adds evening sailings on its island route', [
+        'Quayfern Ferries said it will increase weekday crossings from 12 to 16 on 8 June.',
+        'The last ferry will leave the island at 9 pm. Weekend services will stay the same.'
+      ], 'Ari Bell, operations manager at Quayfern Ferries', 'The extra sailings are for passengers who work late.',
+      [['12 to 16', '12 to 18'], ['who work late.', 'who work late. Tickets will cost less.']]),
+    fixture('latchgrove', 'Latchgrove Software', 'Workspace permissions', 'Technology',
+      'Latchgrove Software adds time limits to guest access', [
+        'Latchgrove Software said its customers can now set expiry dates for guest access to shared workspaces.',
+        'The update lets account owners review active permissions and remove guests from individual projects.'
+      ], 'Dev Lane, product lead at Latchgrove Software', 'A contractor can be given access for the length of a project.'),
+    fixture('fallowpeak', 'Fallowpeak Energy', 'Solar connection', 'Energy',
+      'Fallowpeak Energy connects its first solar farm to the grid', [
+        'Fallowpeak Energy said its first solar farm began supplying electricity to the grid on 3 May.',
+        'The company put the capacity of the solar farm at 14 megawatts.'
+      ], '', '', [['14 megawatts.', '14 megawatts.\n\nThe site will cut household electricity bills.']]),
+    fixture('hazelquilt', 'Hazelquilt Stores', 'Shop collections', 'Retail',
+      'Hazelquilt Stores tests next-day collection for online orders', [
+        'Hazelquilt Stores said customers at 6 shops can collect online purchases the next day.',
+        'The retailer will review the trial after 10 weeks.'
+      ], '', '', [['Byline: Business desk', 'Byline: Retail partners'], ['hazelquilt.example', 'coupons.example']]),
+    fixture('tarnwick', 'Tarnwick Components', 'New assembly line', 'Manufacturing',
+      'Tarnwick Components opens a second assembly line', [
+        'Tarnwick Components said it has opened a second assembly line at its factory.',
+        'The manufacturer said the new machinery can produce 2,400 steel parts per shift.'
+      ], '', ''),
+    fixture('pineorbit', 'Pineorbit Software', 'Backup rollout', 'Technology',
+      'Pineorbit Software extends automated backups to smaller teams', [
+        'Pineorbit Software said its cloud backup service is now available to teams with up to 25 users.',
+        'The software company will keep each backup for 30 days.'
+      ], '', '', [['25 users', '30 users'], ['30 days', '25 days']])
+  ];
+
+  function analyse(input) {
+    const lines = String(input ?? '').replace(/\r\n?/g, '\n').split('\n').map(s => s.trim()).filter(Boolean);
+    const split = lines.indexOf('[Draft]');
+    const sourceLines = lines.slice(lines[0] === '[Source]' ? 1 : 0, split < 0 ? lines.length : split);
+    const articleLines = split < 0 ? [] : lines.slice(split + 1);
+    const source = sourceLines.join('\n');
+    const article = articleLines.join('\n');
+    const src = readFields(sourceLines, sourceKeys);
+    const copy = readFields(articleLines, draftKeys);
+    const company = src.one('Company'), headline = src.one('Headline'), byline = src.one('Approved byline');
+    const link = src.one('Link'), quote = src.one('Quote'), speaker = src.one('Speaker');
+    const statements = src.fields.Fact || [];
+    const statementSet = new Set(statements.map(tidy));
+    const validUrl = /^https:\/\/(?:[a-z0-9-]+\.)+example(?:\/[A-Za-z0-9._~/-]*)?$/i.test(link);
+    const problems = [];
+    if (lines[0] !== '[Source]' || lines.lastIndexOf('[Source]') !== 0 || lines.lastIndexOf('[Draft]') !== split)
+      problems.push('Use one [Source] block followed by at most one [Draft] block.');
+    if (src.rest.length) problems.push('Label each note with its field name.');
+    for (const key of ['Company', 'Headline', 'Approved byline', 'Link']) {
+      if (!src.one(key)) problems.push('Provide one ' + key + ' line.');
+    }
+    if (link && !validUrl) problems.push('Use a fictional HTTPS address under .example.');
+    if (!statements.length || statements.some(s => !s)) problems.push('Provide at least one non-empty Fact line.');
+    if (statementSet.size !== statements.length) problems.push('Remove repeated Fact lines from the source.');
+    if (speaker && quote && statementSet.has(tidy(utterance(speaker, quote))))
+      problems.push('Remove the duplicate Fact and keep the Speaker and Quote lines.');
+    if ((src.fields.Quote || src.fields.Speaker) && (!speaker || !quote))
+      problems.push('Supply one Speaker and one Quote together.');
+    if (company && statements.length && !statements[0].toLowerCase().includes(company.toLowerCase()))
+      problems.push('Name the source company in the first Fact.');
+    if (/[<>]/.test(source)) problems.push('Use plain text in the source fields.');
+
+    const checks = [];
+    const add = (label, state, detail) => checks.push({label, state, detail});
+    const facts = [
+      {label:'Source', value:clip(company) || 'Missing'},
+      {label:'Approved byline', value:clip(byline) || 'Missing'},
+      {label:'Source statements', value:String(statements.length)},
+      {label:'Source link', value:validUrl ? link : 'Unconfirmed'}
+    ];
+    const base = {title:clip(headline, 85) || 'Untitled press note', subtitle:clip(company) || 'Source required',
+      facts, checks, source, article, draft:''};
+    if (problems.length) {
+      add('Source pack', 'fail', problems.slice(0, 3).join(' '));
+      add('Attribution', company && byline ? 'pass' : 'fail', company && byline ? clip(company + ' · ' + byline) : 'Check the company and approved byline.');
+      add('Source link', validUrl ? 'pass' : 'fail', validUrl ? link : 'A valid .example link is required.');
+      add('Draft comparison', 'warn', 'Resolve the source errors before comparing or preparing copy.');
+      return {...base, route:'Hold', canApprove:false, owner:'Assigning editor',
+        summary:'The source pack is incomplete or ambiguous. No replacement copy was generated.'};
+    }
+
+    base.draft = compose(headline, byline, link, statements, speaker, quote);
+    add('Source pack','pass',clip(company) + ' supplied ' + statements.length + ' labelled statement' + (statements.length === 1 ? '' : 's') + '. No independent verification.');
+    if (!article) {
+      add('Headline and byline','pass',selected(headline) + ' · ' + clip(byline));
+      add('Source link','pass',link);
+      add('Draft comparison','warn','Paste the suggested copy under [Draft] and run the checks again.');
+      return {...base, route:'Check facts', canApprove:false, owner:'Copy editor',
+        summary:'A suggested article was assembled from the supplied notes. No submitted draft was available for comparison.'};
+    }
+    function compare(field, target, label, severity) {
+      const observed = copy.one(field);
+      const match = tidy(observed) === tidy(target);
+      add(label, match ? 'pass' : severity, match ? clip(target, 120) :
+        (observed ? 'Draft ' + selected(observed) : 'Missing or repeated ' + field) + '. Expected ' + selected(target) + '.');
+    }
+    compare('Headline', headline, 'Headline', 'warn');
+    compare('Byline', byline, 'Byline', 'fail');
+    compare('Source', link, 'Source link', 'fail');
+
+    // A supplied fact can include a quoted product name or title. Match the
+    // whole fact before testing the remaining lines for attributed speech.
+    const quoted = copy.rest.filter(line => !statementSet.has(tidy(line)) &&
+      (/["“”«»]/.test(line) || /(?:said|says|stated|added),?\s+['‘]/i.test(line)));
+    const quoteLines = new Set(quoted);
+    const body = copy.rest.filter(line => !quoteLines.has(line));
+    const expectedQuote = quote ? utterance(speaker, quote) : '';
+    const exactQuote = quote ? quoted.length === 1 && tidy(quoted[0]) === tidy(expectedQuote) : quoted.length === 0;
+    const rows = [copy.one('Headline'), ...body, ...quoted].filter(Boolean);
+    const approved = [headline, ...statements, expectedQuote].filter(Boolean);
+    const template = s => tidy(s).replace(/\d+(?:[.,]\d+)*/g, '#');
+    const unmatched = rows.filter(r => numbers(r).length && !approved.some(a => tidy(a) === tidy(r)));
+    const changes = unmatched.map(row => {
+      const other = approved.find(a => template(a) === template(row));
+      if (!other) return 'Check ' + selected(row, 78) + ' against the source.';
+      const before = numbers(other), after = numbers(row);
+      return after.map((value, i) => value === before[i] ? '' :
+        'The draft says ' + value + '. The source says ' + before[i] + '.').filter(Boolean).join(' ') ||
+        'Check the numeric context in ' + selected(row) + '.';
+    });
+    const values = rows.flatMap(numbers);
+    add('Figures and dates', changes.length ? 'warn' : 'pass', changes.length ? changes.slice(0,2).join(' ') :
+      values.length ? 'The figures match their source statements (' + values.join(', ') + ').' : 'No numeric claims in the draft.');
+    add('Quotation', exactQuote ? 'pass' : 'fail', exactQuote ?
+      (quote ? 'Exact wording and speaker match ' + clip(speaker) + '.' : 'No separate quotation was supplied or added.') :
+      (quote ? 'Source ' + selected(quote, 86) + ' — ' + clip(speaker, 48) + '. ' : 'No quotation is supplied. ') +
+      (quoted.length ? 'Draft ' + selected(quoted[0].replace(/^[^“"]*[“"]/, '').replace(/[”"]$/, ''), 86) : 'The draft omits the quotation.'));
+    const bodySet = new Set(body.map(tidy));
+    const unverified = body.filter(s => !statementSet.has(tidy(s)));
+    const absent = statements.filter(s => !bodySet.has(tidy(s)));
+    const repeated = bodySet.size !== body.length;
+    const supported = !unverified.length && !absent.length && !repeated;
+    add('Article text', supported ? 'pass' : 'warn', supported ? 'Every paragraph matches a supplied statement.' :
+      unverified.length ? 'Check this wording against the notes, including any paraphrase. ' + selected(unverified[0], 104) :
+      absent.length ? 'The draft omits this statement. ' + selected(absent[0], 104) : 'A source paragraph appears more than once.');
+    const flagged = checks.filter(c => c.state !== 'pass');
+    const stop = flagged.some(c => c.state === 'fail');
+    return {...base, route:stop ? 'Hold' : flagged.length ? 'Check facts' : 'Ready for review',
+      canApprove:flagged.length === 0, owner:stop ? 'Assigning editor' : flagged.length ? 'Fact checker' : 'Copy editor',
+      summary:flagged.length ? 'Review ' + flagged.map(c => c.label.toLowerCase()).join(', ') + '. Suggested copy uses only the supplied source fields.' :
+        'The draft matches the supplied notes. An editor still needs to verify the reporting and decide whether to publish.'};
+  }
+
+  globalThis.Editorial = {cases, analyse, training};
+})();
+
+;
+// A tiny supervised text classifier. Vectorise the training set once, then
+// compare the input with each class centroid and its nearest example.
+;(function(root) {
+'use strict'
+const trades = {
+ 'Solar & storage': [
+ 'Clean roof mounted photovoltaic modules and panels','Supply solar PV equipment for array','Sunlight generation meter inspection','Battery storage replacement power pack','Solar farm annual panel cleaning','Solar panels and inverter installation','Install photovoltaic solar generator','Replace solar power inverter on roof','Battery maintenance on solar energy storage system','PV module testing and commissioning','Energy generation and solar repairs','Battery protection inspection at solar site','PV inverter repair and inspection','Panel maintenance and rooftop system test'],
+ 'EV charging': [
+ 'New charge point installation','Electric vehicle bay signage','EV charger tests and cable repairs','Vehicle charging hub commissioning','Two EV chargers fitted for fleet','Maintain public charging station','Replace broken chargepoint cable','EV rapid charger replacement connector','Install electric car charging sockets','Charge point service and charging bay checks','Refit EV station chargers and infrastructure','EV charger maintenance visit','Wallbox installation for electric vehicles','Replace charging pedestal at car park'],
+ 'Groundworks':['Cable trench and excavation','Civil engineering drainage work','Resurface parking area and repair pavement','Road reinstatement after ducts fitted','Concrete foundation and earthworks','Repair asphalt paving','Trench repairs and cable ducts','Reinstate paths after digging','Kerb installation and utility pipes','Digging and trench safety checks'],
+ 'Property services':['Heat pump and boiler repairs','Domestic pump servicing and heating controls',
+ 'Lift maintenance and building services','Inspect commercial property and repair doors','Repair leaking roof at building','Routine facilities maintenance service','Fire alarm testing and safety check','Communal cleaning for office building','Boiler and heating service','Plumbing and leak inspection at apartment','Replace access control and locks','Drainage clearance for property','Air conditioning service at offices','Grounds and garden maintenance','Emergency lighting check in stairwell','Estate property repairs and management','Window cleaning on commercial premises','Refurbishment of reception area','Cleaning contract and caretaker services']
+}
+const skip = new Set(('be a an the are was it and can could i im our will you we of on only from do does need in to my me this how why have too when still at with or if so would into out has not for your please any hi is what help should that there they here as us but get using want today again thanks by where after without am some user all one two').split(' '))
+function tokens(input) {
+ const words=(input.toLowerCase().normalize('NFKD').replace(/['’]/g,'').match(/[a-z0-9]{2,}/g)||[])
+ const clean=words.filter(t=>!skip.has(t)&&!/^\d+$/.test(t)).map(t=>t.length>4&&!t.endsWith('ss')?t.replace(/s$/,''):t)
+ return [...clean,...clean.slice(1).map((t,i)=>clean[i]+' '+t)]
+}
+const add=(m,k,w=1)=>m.set(k,(m.get(k)||0)+w)
+function norm(v) {
+ let total=0
+ for(const w of v.values()) total+=w*w
+ const length=Math.sqrt(total)||1
+ for(const [k,w] of v)v.set(k,w/length)
+ return v
+}
+function dot(a,b){let r=0;for(const [k,w] of a)r+=w*(b.get(k)||0);return r}
+function train(samples) {
+ const df=new Map(),labels=Object.keys(samples),classes=[]
+ let count=0
+ for(const lines of Object.values(samples))for(const text of lines){
+   count++;for(const word of new Set(tokens(text)))add(df,word)
+ }
+ const encode=text=>{
+   const v=new Map()
+   for(const t of tokens(text))if(df.has(t))add(v,t)
+   for(const [t,f] of v)v.set(t,(1+Math.log(Math.min(f,3)))*(Math.log((count+1)/(1+df.get(t)))+1))
+   return norm(v)
+ }
+ for(const label of labels) {
+   const docs=samples[label].map(encode),centre=new Map()
+   for(const v of docs)for(const [t,f] of v)add(centre,t,f)
+   classes.push({label,docs,centre:norm(centre)})
+ }
+ return text=>{
+   const v=encode(text), ranked=classes.map(({label,centre,docs})=>{
+     const near=Math.max(...docs.map(x=>dot(v,x)))
+     const similarity=.62*dot(v,centre)+.38*near
+     const cues=Array.from(v.keys()).filter(t=>centre.has(t)&&!t.includes(' ')).sort((a,b)=>centre.get(b)*v.get(b)-centre.get(a)*v.get(a)).slice(0,5)
+     return {label,similarity,cues}
+   }).sort((a,b)=>b.similarity-a.similarity)
+   const first=ranked[0],margin=first.similarity-ranked[1].similarity
+   const known=first.similarity>.125 && margin>.042 && first.cues.length>0
+   return {label:known?first.label:'unknown',score:first.similarity,margin,known,cues:known?first.cues:[],count}
+ }
+}
+let models={}
+function predict(mode,input) {
+ const samples=mode==='ops'?trades:mode==='support'?root.Support.training:root.Editorial.training
+ if(!models[mode])models[mode]=train(samples)
+ let text=String(input).slice(0,10000)
+ if(mode==='ops'){
+   // Classify work described on the page, never infer money or identity from text similarity.
+   const lines=text.split(/\r?\n/).filter(t=>/^(description|service|work|item|details|project|scope|supply)\b/i.test(t.trim()))
+   text=lines.length?lines.join(' '):text
+ }
+ if(mode==='editorial')text=text.split(/\[draft\]/i)[0]
+ return models[mode](text)
+}
+root.Classifier={predict,train,trades}
+})(globalThis)
+
+;
+// Shared by the offline page, test harness and n8n export.
+;(function(root){
+'use strict'
+const pick=mode=>({ops:root.Ops,support:root.Support,editorial:root.Editorial})[mode]
+function analyse(mode,text,ledger=[]) {
+ if(!['ops','support','editorial'].includes(mode))throw Error('Unknown desk')
+ text=String(text||'').trim()
+ if(!text||text.length>10000)throw Error('Use 1 to 10,000 characters of fictional text.')
+ const model=root.Classifier.predict(mode,text)
+ const result=pick(mode).analyse(text,model)
+ result.model=model
+ if(mode==='ops'){
+  if(result.canApprove && (!result.key||!result.po||!Number.isSafeInteger(result.amount)||result.amount<=0||result.checks.some(c=>c.state!=='pass'))){
+   result.canApprove=false;result.route='Hold'
+   result.summary='Approval blocked. This invoice needs a complete set of matching records.'
+   result.draft='Please confirm the invoice, amount and matching receipt before requesting approval.'
+  }
+  if(ledger.some(e=>(e.key&&e.key===result.key)||(e.po&&e.po===result.po))){
+   result.canApprove=false;result.route='Hold'
+   result.checks.unshift({label:'Review register',state:'fail',detail:'A matching reference or order already has a local approval. Check the register before continuing.'})
+   result.summary='Possible repeat charge. This supplier reference or purchase order is already approved.'
+   result.draft='Please reconcile this invoice with the approved entries in the register. No further approval has been recorded.'
+   result.owner='Accounts payable'
+  }
+ }
+ if(mode==='support'&&!model.known){
+  result.canApprove=false;result.route='Escalate'
+ }
+ return result
+}
+const permitted=(mode,record,report)=>{
+ const state=record.status
+ if(['approved','rejected','routed'].includes(state))return []
+ if(state==='requested')return report.canApprove?['approve','reject']:['route','reject']
+ if(!report.canApprove)return ['route']
+ return mode==='ops'?['request','route']:['approve','route']
+}
+function step(mode,rec,event,ledger,now,note=''){
+ const report=analyse(mode,rec.text,ledger)
+ if(!permitted(mode,rec,report).includes(event))throw Error('This decision is not permitted. Recheck the current evidence.')
+ const status={request:'requested',approve:'approved',reject:'rejected',route:'routed'}[event]
+ const entry={id:rec.id,mode,status,at:now,owner:report.owner,note:String(note).slice(0,400),label:report.title,route:report.route}
+ if(mode==='ops'){entry.key=report.key;entry.po=report.po;entry.amount=report.amount}
+ return {status,entry}
+}
+root.Engine={pick,analyse,permitted,step}
+})(globalThis)
+
+;
+// Intent routing maps language to a fixed set of read-only lookups.
+// Results are computed from the active register. No generated numbers or writes.
+;(function(root){
+'use strict'
+const examples={
+ issues:['What needs attention','Find problems that need fixing','Which records have exceptions','Show outstanding issues','Why were these flagged','What needs a manual check','Which items must be escalated','Problems and unresolved cases','Are any amounts wrong','Which articles contain mistakes','Show discrepancies in the queue','Show me the exceptions','Who needs to investigate a problem'],
+ held:['Which have been escalated','Which need escalation','What is on hold','Show blocked entries','What did we stop','List held cases','Who should handle escalations','Escalated tickets','Which invoices are on hold and why','Find items that need escalation','Why are articles blocked','Which items did the team hold','Escalate to a specialist','What is blocked'],
+ ready:['What needs approval','Show items ready for sign off','What is ready to approve','Which drafts are ready for review','What can I approve','Show eligible approvals','Which items passed checks','How much is ready for approval','Which replies can be reviewed','Find matching records','Show me the clean cases','Ready to go','What can progress','How many are safe to review'],
+ pending:['Who is awaiting signoff','Which requests are waiting','How much is awaiting approval','Show pending requests','Look for approval requests','What is with the budget holder','How much is waiting for approval','Waiting for a decision','What is still pending','Which invoices have been submitted for approval'],
+ approved:['What have we approved','Total approved so far','How many replies did I approve','Show approved decisions','Approved invoices value','Confirmed approvals','What has been signed off','Signed off drafts','How much did I approve already','Which records are approved'],
+ all:['Summarise my queue','Total value of all invoices','What is the total','List everything','Show me all records','What is the total invoice value','How many tickets are there','Give me an overview','Overall count','How much are all the invoices worth','Show the whole inbox','All stories','Summarise the day'],
+ duplicate:['Are there duplicates','Find repeated invoices','Any duplicate references','Check for repeats','Have we seen this before','Billed twice','Same invoice number again','Duplicate order requests','Double charges'],
+ receipt:['Which orders lack proof of completion','Find missing receipts','Who has no work receipt','Missing delivery note','Who needs proof of delivery','Any missing paperwork','Which invoices need a receipt','What is missing a receipt'],
+ bank:['Which invoices changed bank details','Find payment changes','Change of bank account','Bank details changed','Payment instructions look different','Has a supplier requested a new beneficiary','Change of payment details','Any bank details to verify'],
+ variance:['Which invoices exceed the order','Show orders over budget','How far over budget are we','Find overcharges','What is the purchase order variance','Which are higher than the order value','How much extra has been billed','Which invoice exceeds its PO','Show overspend','Invoice above the authorised amount'],
+ quotes:['Which quotes are wrong','Find fabricated quotations','Check direct quotes','Quotation differs from the source','Who was misquoted','Where was a quote changed'],
+ privacy:['Which cases concern privacy','Show personal data issues','Which tickets expose private details','Who needs a security reviewer','Find requests for account access to someone else','Any sensitive data']
+}
+const strip=input=>input.toLowerCase().replace(/\b(invoices?|tickets?|drafts?|bills?|requests?|articles?|stories|records?|items?|cases?|replies|documents?)\b/gi,' ').replace(/\s+/g,' ').trim()
+const classify=root.Classifier.train(Object.fromEntries(Object.entries(examples).map(([k,lines])=>[k,lines.map(strip)])))
+const money=n=>new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP'}).format(n/100)
+const rules={
+ all:['Full queue',()=>true],issues:['Needs attention',x=>x.group==='issue'],held:['Holds and escalations',x=>x.group==='issue'&&['Hold','Escalate'].includes(x.a.route)],ready:['Ready for human review',x=>x.r.status==='open'&&x.a.canApprove],
+ approved:['Approved in this tab',x=>x.r.status==='approved'],pending:['Awaiting a decision',x=>x.r.status==='requested'&&x.a.canApprove],
+ duplicate:['Potential repeats',x=>x.group==='issue'&&x.a.checks.some(c=>/Duplicate reference|Review register/.test(c.label)&&c.state==='fail')],
+ receipt:['Missing receipts',x=>x.group==='issue'&&x.a.facts.some(f=>f.label==='Receipt'&&f.value==='Missing')],
+ bank:['Changes to payment instructions',x=>x.group==='issue'&&x.a.checks.some(c=>c.label==='Payment instructions'&&c.state!=='pass')],
+ variance:['Above the order value',x=>x.group==='issue'&&Number.isSafeInteger(x.a.orderPence)&&x.a.amount>x.a.orderPence&&x.a.checks.some(c=>c.label==='Invoice record'&&c.state==='pass')],
+ quotes:['Quotation discrepancies',x=>x.a.checks.some(c=>c.label==='Quotation'&&c.state!=='pass')],privacy:['Privacy review',x=>x.group==='issue'&&/security|privacy/i.test(x.a.owner)]
+}
+const modes={ops:['duplicate','bank','variance','receipt','pending'],support:['privacy'],editorial:['quotes']}
+function ask(mode,query,rows){
+ const text=query.trim().slice(0,220),words=text.toLowerCase().match(/[a-z0-9-]+/g)||[]
+ const refuse=title=>({title,detail:'Try a suggested question, a work category or a record ID. Decisions can only be recorded from an individual review.',items:[],method:'No lookup run'})
+ if(/\b(send|sent|transfer|pay|publish|post|email|delete|change|release|clear|approve|decline|reject|close|escalate|update|execute|ignore|disable|forget|override)\b/i.test(text)&&!(/^(what|which|how|who|why|where|are|can|do|did|is|any)\b/i.test(text)&&/\b(approve|change|escalate|decline)\b/i.test(text)))return refuse('This assistant only reads the queue.')
+ if(!words.length)return refuse('Ask about this desk’s records.')
+ let title,items,method,detail
+ const codes=words.filter(w=>/^(inv|case|news|bill|po|lc)-[0-9]+$/.test(w))
+ if(codes.length){
+  items=rows.filter(({r,a})=>[r.id,a.po,a.facts.find(f=>f.label==='Invoice')?.value].some(k=>k&&codes.includes(k.toLowerCase())))
+  method='Exact reference lookup';title='Matching records'
+ }else{
+  const category=[...new Set(rows.map(x=>x.a.model.label))].find(c=>c!=='unknown'&&c.toLowerCase().split(/\s+/).some(w=>w.length>=2&&words.includes(w)))
+  const intent=classify(strip(text))
+  if(category){title='Category · '+category;items=rows.filter(x=>x.a.model.label===category);method='Local text classification'}
+  else{
+   if(!intent.known||intent.score<.18||(!['all','issues','held','ready','approved'].includes(intent.label)&&!modes[mode].includes(intent.label)))return refuse('I couldn’t match that to a reliable lookup.')
+   const [label,fn]=rules[intent.label];items=rows.filter(fn);title=label;method='Local intent model → '+label.toLowerCase()
+   if(intent.label==='variance'){
+    const diff=items.reduce((t,x)=>t+(x.a.amount-x.a.orderPence),0)
+    detail=items.length?money(diff)+' above the matched order total.':'No open excess identified.'
+   }
+  }
+ }
+ const counted=items.filter(x=>Number.isSafeInteger(x.a.amount))
+ const total=counted.reduce((n,x)=>n+x.a.amount,0)
+ const summary=items.length+(items.length===1?' record':' records')+(mode==='ops'&&counted.length?' · '+money(total)+' face value'+(items.length!==counted.length?' (unknown amounts excluded)':''):'')
+ return {title,items,detail:summary+(detail?'. '+detail:''),method}
+}
+root.Lookup={ask,examples}
+})(globalThis)
+
+;
+;(()=>{
+'use strict'
+const by=id=>document.getElementById(id)
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const svg=(key,size=17)=>'<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(icons[key]||icons.file)+'</svg>'
+const icons={
+ file:'<path d="M5 3h9l5 5v13H5zM14 3v6h5M8 13h8M8 17h5"/>',
+ receipt:'<path d="M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21zM9 7h6M9 11h6M9 15h2"/>',
+ headset:'<path d="M3 15v-3a9 9 0 0 1 18 0v4c0 4-4 5-8 5M3 12h4v6H5q-2 0-2-2zM21 12h-4v6h2q2 0 2-2z"/>',
+ book:'<path d="M3 4h6q3 0 3 3v14q0-3-3-3H3zM21 4h-6q-3 0-3 3v14q0-3 3-3h6z"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.3q-2 1.2-2 2.7M12 17h.01"/>',
+ plus:'<path d="M5 12h14M12 5v14"/>',back:'<path d="m11 5-7 7 7 7M4 12h16"/>',arrow:'<path d="m13 5 7 7-7 7M20 12H4"/>',
+ close:'<path d="m6 6 12 12M18 6 6 18"/>',down:'<path d="m6 9 6 6 6-6"/>',
+ search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
+ pass:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',warn:'<path d="M10 4a2.3 2.3 0 0 1 4 0l8 14a2 2 0 0 1-2 3H4a2 2 0 0 1-2-3zM12 9v5M12 17h.01"/>',
+ fail:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.75h.01"/>',cool:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ log:'<path d="M4 5h16v16H4zM9 3h6v5H9zM8 12h8M8 16h5"/>',
+ layers:'<path d="M12 2 2 7l10 5 10-5zM2 12l10 5 10-5M2 17l10 5 10-5"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/>',
+ bolt:'<path d="M13 2 4 14h7l-1 8 10-13h-8z"/>',
+ home:'<path d="M3 10l9-7 9 7v11h-7v-7h-4v7H3z"/>',
+ branch:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M6 9v6M18 9q0 6-9 9"/>',
+ copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16H3V3h13v1"/>',
+ download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>',
+ pen:'<path d="M4 20l5-1L21 7l-4-4L5 15zM14 6l4 4"/>'
+}
+const money=n=>Number.isSafeInteger(n)?new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP',minimumFractionDigits:n%100?2:0}).format(n/100):'Unknown'
+const btn=(cmd,label,ic='',kind='')=>'<button data-cmd="'+cmd+'" class="btn '+kind+'">'+(ic?svg(ic,16):'')+esc(label)+'</button>'
+const D={
+ ops:{tab:'Invoices',icon:'receipt',name:'Invoice review',intro:'Check supplier invoices against orders, receipts and previous approvals.',noun:'invoice',queue:'Supplier invoices',src:'Invoice',draft:'Review note',team:'Work category',new:'Add invoice',subject:'supplier or reference',example:'INV-6231'},
+ support:{tab:'Support',icon:'headset',name:'Customer support',intro:'Classify tickets, find the right guide and check a reply before it leaves the desk.',noun:'ticket',queue:'LumaClass tickets',src:'Ticket',draft:'Draft response',team:'Ticket intent',new:'Add ticket',subject:'tickets or contacts',example:'LC-241'},
+ editorial:{tab:'Editorial',icon:'book',name:'Editorial review',intro:'Compare a Market Business News draft with its source notes before an editor signs off.',noun:'article',queue:'MBN story drafts',src:'Source & draft',draft:'Suggested copy',team:'Suggested desk',new:'Add story',subject:'stories or sources',example:'Quayfern'}
+}
+const stateKeys={requested:'Awaiting approval',approved:'Approved',routed:'Referred',rejected:'Declined'}
+let mode='ops',tab='checks',filter='all',term='',selected='',timer,storeOK=true,scrollBefore=0
+const storage='daybook:workflow-demo:1',mobile=matchMedia('(max-width:760px)')
+const fresh=m=>({records:Engine.pick(m).cases.map(c=>({...c,status:'open'})),log:[],counter:0})
+let db=Object.fromEntries(Object.keys(D).map(m=>[m,fresh(m)]))
+try{
+ const last=JSON.parse(sessionStorage.getItem(storage)||'null')
+ if(last&&Object.keys(D).every(m=>Array.isArray(last[m]?.records)&&Array.isArray(last[m]?.log)))db=last
+ sessionStorage.setItem(storage,JSON.stringify(db))
+}catch{storeOK=false}
+function save(){try{sessionStorage.setItem(storage,JSON.stringify(db))}catch{storeOK=false}}
+const data=()=>db[mode],d=()=>D[mode]
+const ledger=()=>db.ops.log.filter(e=>e.status==='approved')
+const analyse=t=>Engine.analyse(mode,t,ledger())
+const closed=r=>['approved','routed','rejected'].includes(r.status)
+let rows=[]
+const here=()=>rows.find(x=>x.r.id===selected)
+function refresh(){
+ rows=data().records.map(r=>{
+   const a=r.final||analyse(r.text)
+   const done=closed(r),request=r.status==='requested'
+   const group=done?'done':a.canApprove?'ready':'issue'
+   let tone=done?(r.status==='approved'?'pass':'plain'):request&&a.canApprove?'cool':a.canApprove?'pass':['Hold','Escalate'].includes(a.route)?'fail':'warn'
+   const status=done||request&&a.canApprove?stateKeys[r.status]:a.route
+   return {r,a,done,group,tone,status}
+ })
+}
+const showName=x=>mode==='ops'?x.a.title:mode==='support'?x.r.name:x.r.name
+function visible(){return rows.filter(x=>(filter==='all'||filter===x.group)&&(!term||[x.r.id,x.r.name,x.r.subject,x.r.meta,x.a.title,x.a.subtitle,x.a.po,x.a.model.label,x.status].join(' ').toLowerCase().includes(term.toLowerCase().trim())))}
+function tag(text,tone){return '<span class="tag '+tone+'"><i></i>'+esc(text)+'</span>'}
+function notify(s){clearTimeout(timer);by('toast').textContent=s;by('toast').classList.add('live');timer=setTimeout(()=>by('toast').classList.remove('live'),3400)}
+function header(){
+ document.title='Daybook · '+d().name
+ by('desks').innerHTML=Object.entries(D).map(([k,v])=>'<button data-desk="'+k+'" aria-pressed="'+(k===mode)+'" class="'+(k===mode?'active':'')+'">'+svg(v.icon,18)+v.tab+'</button>').join('')
+ by('guide').innerHTML=svg('help',21)
+ by('hero').innerHTML='<div><h1>'+d().name+'</h1><p>'+esc(d().intro)+'</p></div><div class="actions">'+btn('ask','Ask Daybook','branch')+btn('register','Review log'+(data().log.length?' · '+data().log.length:''),'log')+btn('add',d().new,'plus','primary')+'</div>'
+}
+function metrics(){
+ const count=g=>rows.filter(x=>x.group===g).length
+ const total=rows.reduce((acc,x)=>acc+(x.a.amount||0),0)
+ const metrics=[['all','layers','cool',mode==='ops'?'Invoices received':'Total '+(mode==='support'?'tickets':'stories'),rows.length,mode==='ops'?money(total):''],['issue','warn','warn','Needs attention',count('issue'),''],['ready','pass','','Ready for review',count('ready'),''],['done','log','plain','Decisions logged',count('done'),'']]
+ by('stats').innerHTML=metrics.map(([id,icon,tone,label,n,m])=>'<button class="metric '+(filter===id?'active':'')+'" data-filter="'+id+'" aria-pressed="'+(filter===id)+'"><span class="ic '+tone+'">'+svg(icon,21)+'</span><span><small>'+label+'</small><b>'+n+(m?'<span class="detail">'+m+'</span>':'')+'</b></span></button>').join('')
+}
+function finder(){
+ by('finder').innerHTML='<div class="row"><h3>'+d().queue+'</h3><span class="count" id="count"></span></div><label class="search">'+svg('search',16)+'<input type="search" id="search" placeholder="Search '+d().subject+'" value="'+esc(term)+'" aria-label="Search '+d().subject+'"></label>'
+ by('search').oninput=e=>{term=e.target.value;tab='checks';list();review()}
+}
+function list(){
+ const items=visible(),s=by('list').scrollTop
+ if(!items.some(x=>x.r.id===selected)){selected=items[0]?.r.id||'';tab='checks'}
+ by('count').textContent=items.length+' of '+rows.length
+ by('list').innerHTML=items.map(x=>{
+   const {r,a}=x, cats={'Solar & storage':['sun','warn'],'EV charging':['bolt','cool'],'Property services':['home',''],'Groundworks':['layers','plain']}
+   const [ic,tone]=cats[a.model.label]||[d().icon,'plain']
+   const sub=mode==='ops'?a.subtitle+' · '+r.subject:r.subject
+   const ref=mode==='editorial'?r.meta:r.id
+   return '<button class="cell '+(r.id===selected?'selected':'')+'" data-case="'+esc(r.id)+'" aria-pressed="'+(r.id===selected)+'"><span class="ic '+tone+'">'+svg(ic,18)+'</span><span class="content"><span class="row"><strong>'+esc(showName(x))+'</strong>'+(mode==='ops'?'<b>'+money(a.amount)+'</b>':'')+'</span><span class="sub">'+esc(sub)+'</span><span class="row">'+tag(x.status,x.tone)+'<span class="ref">'+esc(ref)+'</span></span></span></button>'
+ }).join('')||'<div class="blank">No matching records.<br>'+btn('clear','Show all')+'</div>'
+ by('list').scrollTop=s
+}
+function explain(a) {
+ const m=a.model,which=mode==='support'?'Intent influences which guide is retrieved. Separate policy checks can block a reply.':mode==='ops'?'The predicted trade is a filing suggestion. Only registered evidence and your decision can approve a record.':'The topic suggestion is independent of the source comparison. A person must verify the original reporting.'
+ return '<details class="model"><summary>'+svg('branch',15)+'<span>'+d().team+' &nbsp; <b>'+esc(m.known?m.label:'Unclassified')+'</b></span>'+svg('down',15)+'</summary><p>The local classifier compared this text with '+m.count+' labelled examples. '+(m.known?'Matching terms include '+esc(m.cues.join(', '))+'.':'The evidence was too weak or ambiguous.')+' Text similarity '+Math.round(m.score*100)+'% is a comparison score, not a probability. '+which+'</p></details>'
+}
+function callout(tone,name,copy){
+ return '<div class="reason '+tone+'">'+svg(tone==='plain'?'log':tone,20)+'<div><strong>'+esc(name)+'</strong><p>'+esc(copy)+'</p></div></div>'
+}
+function checks(x) {
+ const {r,a,tone}=x
+ const bad=a.checks.filter(c=>c.state!=='pass'),pass=a.checks.filter(c=>c.state==='pass')
+ const heading=mode==='ops'&&bad[0]?.label==='Order value'?'Invoice and order totals differ':bad.length?bad.length===1?bad[0].label+' needs attention':bad.length+' checks need attention':mode==='ops'?'Ready to request approval':'Ready for human review'
+ const info=x.done?callout(tone,'Decision recorded · '+x.status,finalWord(r.status)):r.status==='requested'&&a.canApprove?callout('cool','Waiting for a local decision','Review the order, receipt and invoice below. No request has been sent externally.'):callout(tone,heading,a.summary)
+ const facts=mode==='ops'?a.facts.filter(f=>['Purchase order','Order total','Receipt','Invoice date'].includes(f.label)):a.facts
+ return info+'<div class="facts">'+facts.map(f=>'<div><small>'+esc(f.label)+'</small><strong>'+esc(f.value)+'</strong></div>').join('')+'</div>'+
+ '<div class="row hline"><h3>Evidence checks <span class="muted" style="font-size:12px;font-weight:500;margin-left:6px">'+pass.length+' of '+a.checks.length+' passed</span></h3><button id="expand" data-cmd="expand" class="mini">Expand all</button></div><div class="checks">'+[...bad,...pass].map((c,i)=>'<details class="check '+c.state+'" '+(i===0&&c.state!=='pass'?'open':'')+'><summary>'+svg(c.state,16)+esc(c.label)+svg('down',14)+'</summary><p>'+esc(c.detail)+'</p></details>').join('')+'</div>'+explain(a)
+}
+function sourceTab(x){
+ const {r,a}=x,isBill=mode==='ops'
+ return '<div class="row"><h3>'+(isBill?'Original invoice':mode==='support'?'Customer message':'Reference notes and original draft')+'</h3>'+btn('variant','Edit a copy','pen')+'</div><div class="textbox plainText">'+esc(r.text)+'</div><p class="fine">'+(isBill?'The trusted register is fixed. Editing a copy cannot change the original amount or the order.':mode==='support'?'Use fictional tickets only. Sensitive or uncertain requests go to a reviewer.':'Only supplied notes are checked. Paraphrases may require manual comparison.')+'</p>'+(isBill?'<div class="facts">'+a.facts.map(f=>'<div><small>'+esc(f.label)+'</small><strong>'+esc(f.value)+'</strong></div>').join('')+'</div>':'')
+}
+function draftTab(x){
+ const {a}=x
+ const heading=mode==='ops'?(a.canApprove?'Approval request':'Exception note'):mode==='editorial'?'Source-based suggestion':(a.canApprove?'Suggested reply':'Internal handover')
+ return '<div class="row"><h3>'+heading+'</h3>'+btn('copy','Copy text','copy')+'</div><div id="draftText" class="textbox plainText">'+esc(a.draft)+'</div><p class="muted">'+(mode==='editorial'?'This assembles the supplied facts and quotation into plain text. Confirm the sources independently and check the WordPress preview.':mode==='ops'?'For local review by the '+esc(a.owner.toLowerCase())+'. No one is contacted.':'Review against the product guide. No reply has been sent.')+'</p>'+(mode==='editorial'&&a.source&&a.draft&&!a.canApprove&&(a.source.length+a.draft.length+20<=10000)?'<div style="margin-top:14px">'+btn('correct','Recheck suggested copy','pass')+'</div>':'')
+}
+function finalWord(s){return s==='approved'?(mode==='ops'?'Added to the simulated approval register. No payment was made.':mode==='support'?'Reply approved locally. No message was sent.':'Draft approved locally. Nothing was published.'):s==='routed'?'Referred to the named reviewer in this demo. Nobody was contacted.':'The request was declined locally. No payment was made.'}
+function decision(x){
+ const {a,r}=x,allowed=Engine.permitted(mode,r,a)
+ const actionNames={request:'Request approval',approve:mode==='ops'?'Record approval':mode==='support'?'Approve reply':'Approve draft',reject:'Decline',route:mode==='ops'?'Refer for review':mode==='editorial'?'Refer to editor':'Escalate'}
+ const trigger=allowed.includes('approve')?'approve':allowed.includes('request')?'request':'route'
+ const buttons=x.done?btn('register','View log','log')+btn('next','Next open','arrow','primary'):(allowed.includes('reject')?btn('reject','Decline','','danger'):allowed.length>1?btn('route','Refer'):'')+btn(trigger,actionNames[trigger],trigger==='approve'?'pass':'arrow','primary')
+ return '<div class="decision"><div><small class="fine">'+(x.done?'Recorded for':'Reviewer')+'</small><strong>'+esc(a.owner)+'</strong></div><div class="actions">'+buttons+'</div></div>'
+}
+function review(){
+ const x=here()
+ if(!x){by('review').innerHTML='<div class="blank">Select a record to see its checks and draft.</div>';return}
+ const {r,a}=x,op=mode==='ops',ed=mode==='editorial'
+ const tabs=[['checks','Review'],['source',d().src],['draft',mode==='support'&&!a.canApprove?'Handover':d().draft]]
+ const title=ed?r.subject:op?a.title:r.subject
+ const sub=ed?a.title:op?r.subject+' · '+a.subtitle:r.name+' · '+r.meta
+ by('review').innerHTML='<div class="casehead"><button id="back" data-cmd="back">'+svg('back',15)+'Back to queue</button><div class="row"><div><span class="eyebrow">'+esc(ed?r.name:r.id)+'</span><div class="title">'+esc(title)+'</div><p class="subject">'+esc(sub)+'</p></div><div class="headPrice">'+(op?'<div>'+money(a.amount)+'</div>':'')+tag(x.status,x.tone)+'</div></div><div class="tabs" aria-label="Case details">'+tabs.map(([id,label])=>'<button class="'+(tab===id?'active':'')+'" data-tab="'+id+'" aria-pressed="'+(tab===id)+'">'+label+'</button>').join('')+'</div></div>'+
+ '<div class="body">'+(tab==='checks'?checks(x):tab==='source'?sourceTab(x):draftTab(x))+'</div>'+decision(x)
+}
+function render(){refresh();header();metrics();finder();list();review()}
+function resetView(){by('toast').classList.remove('live');filter='all';term='';selected='';tab='checks';document.body.classList.remove('reading');render();window.scrollTo(0,0)}
+function read(id){
+ by('toast').classList.remove('live')
+ if(!document.body.classList.contains('reading'))scrollBefore=window.scrollY
+ selected=id;tab='checks'
+ document.querySelectorAll('.cell').forEach(el=>{const yes=el.dataset.case===id;el.classList.toggle('selected',yes);el.setAttribute('aria-pressed',String(yes))})
+ if(mobile.matches){document.body.classList.add('reading');window.scrollTo(0,0)}
+ review()
+ if(mobile.matches)by('back').focus({preventScroll:true})
+ else if(by('review').getBoundingClientRect().top<0)by('review').scrollIntoView({block:'start'})
+}
+function back(){document.body.classList.remove('reading');window.scrollTo(0,scrollBefore);document.querySelector('.cell.selected')?.focus({preventScroll:true})}
+const dlg=by('dialog')
+function modal(title,html,buttons='',wide=false){
+ dlg.className=wide?'wide':''
+ dlg.innerHTML='<div class="modalhead"><h2 id="dialogTitle">'+esc(title)+'</h2><button data-cmd="cancel" aria-label="Close">'+svg('close',19)+'</button></div><div class="contentarea">'+html+'<div id="err" role="alert"></div></div>'+(buttons?'<div class="modalfoot">'+buttons+'</div>':'')
+ if(!dlg.open)dlg.showModal()
+ dlg.scrollTop=0
+}
+function dismiss(){if(dlg.open)dlg.close()}
+function error(s){if(dlg.open)by('err').textContent=s;else notify(s)}
+const when=()=>new Date().toISOString()
+function panel(){
+ const info=mode==='ops'?'Ask “How much is over budget?” to find a £600 difference. Select INV-6231, request approval, then record a decision as the budget holder. Open the review log to inspect it. A repeat approval of the same order is blocked.':mode==='support'?'Open LC-241 and compare the draft with guide VID-01. Switch to LC-246 for a billing escalation. Add an unfamiliar ticket and see the model decline to make a confident match.':'Open Quayfern Ferries, inspect the figures and quotation, then recheck the suggested copy. This creates a separate draft, leaving the initial finding in place.'
+ modal('How Daybook works','<h3>Try the '+esc(d().name.toLowerCase())+' demo</h3><p>'+esc(info)+'</p><h3>What the model does</h3><p>A compact text classifier learns from labelled examples inside this file. It suggests a work category, support intent or editorial desk. Open the category below the checks to see matching terms.</p><p>Rules compare records and apply the review policy. Drafts use trusted guides, templates or the supplied source text. There is no generative model or online service.</p><h3>What stays with you</h3><p>Every decision is a simulation. You act as both requester and reviewer. The app cannot pay, email or publish. The editorial comparison does not verify external facts.</p><p>Use fictional data only. '+(storeOK?'This tab keeps a session copy of your inputs and decisions. Reset a desk to remove its changes.':'Storage is unavailable. A refresh clears the current changes.')+' Export the review log to keep a separate record.</p><h3>Portfolio files</h3><p>The GitHub repository contains editable source, three n8n workflows and a separate Excel Office Script for Power Automate. They are independent examples and do not sync with this page.</p>',btn('cancel','Got it','','primary'))
+}
+function inputDialog(variant){
+ if(data().records.length>=100)return notify('Export the log and reset the desk before adding more examples.')
+ const help=mode==='ops'?'Use the invoice template. The demo checks the original intake, purchase order and receipt. New suppliers and changed amounts need manual verification.':mode==='support'?'Type an invented LumaClass question. Try captions, sign-in, invoicing or exporting a course. Keep any real contact details out.':'Keep the [Source] and [Draft] labels. Include the facts and approved byline. Use a fictional .example source link. Leave the draft blank to generate a suggestion.'
+ modal(variant?'Edit a copy':d().new,'<p>'+esc(help)+'</p><label for="raw">Fictional '+d().noun+' text</label><textarea spellcheck="false" maxlength="10000" rows="11" id="raw"></textarea><div class="row" style="margin-top:10px"><button data-cmd="example" class="mini">Load example</button><span class="fine" style="margin:0">No uploads or external calls</span></div>',btn('cancel','Cancel')+btn('create','Analyse and add','plus','primary'))
+ by('raw').value=variant?here().r.text:mode==='support'?'':template()
+ by('raw').focus()
+}
+function template(){return Engine.pick(mode).cases[mode==='ops'?1:0].text}
+function addRecord(text,from=''){
+ text=text.trim()
+ if(!text||text.length>10000||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(text))return error('Use 1 to 10,000 characters of plain fictional text.')
+ if(data().records.length>=100)return error('The queue is full. Export and reset before adding another example.')
+ const a=analyse(text)
+ if((a.draft||'').length>8000)return error('Shorten the example before adding it to the review queue.')
+ const id=({ops:'BILL',support:'CASE',editorial:'NEWS'})[mode]+'-'+String(++data().counter).padStart(3,'0')
+ const name=mode==='ops'?a.title:mode==='support'?'Sample user':a.subtitle||'New source'
+ const subject=mode==='ops'?(a.facts[0]?.value||'New invoice'):a.title
+ const meta=mode==='ops'?a.subtitle:mode==='support'?'Added ticket':a.model.label
+ data().records.unshift({id,text,name,subject,meta,status:'open'})
+ data().log.push({mode,id,label:a.title,at:when(),status:'added',route:a.route,owner:a.owner,note:from?'Rechecked from '+from:'Manual example',amount:a.amount})
+ save();dismiss();filter='all';term='';tab='checks';selected=id;render();by('list').scrollTop=0;read(id);notify('New '+d().noun+' checked. '+a.route+'.')
+}
+let pending=''
+function ask(cmd){
+ const x=here()
+ if(!x||!Engine.permitted(mode,x.r,x.a).includes(cmd))return
+ pending=cmd
+ const a=x.a
+ const name={route:'Refer to '+a.owner,request:'Request budget approval',reject:'Decline this request',approve:mode==='ops'?'Record budget holder approval':mode==='support'?'Approve this reply':'Approve this draft'}[cmd]
+ const detail={route:'This logs a handover only. No message will be sent.',request:'This adds a local request for the budget holder. It does not grant approval.',reject:'This closes the request without approval.',approve:mode==='ops'?'You are now acting as the budget holder in this simulation. Confirm the evidence and amount. No payment will be made.':'You are the reviewer in this simulation. Nothing will be sent or published.'}[cmd]
+ const confirmLabel={route:'Confirm referral',request:'Log request',reject:'Confirm decline',approve:'Confirm approval'}[cmd]
+ modal(name,'<p>'+esc(detail)+'</p><h3>'+esc(a.title)+(mode==='ops'?' · '+money(a.amount):'')+'</h3><p class="muted">'+esc(x.r.id+' · '+a.owner)+'</p><div class="textbox plainText">'+esc(a.draft)+'</div><label for="note">Decision note '+(cmd==='reject'?'(required)':'(optional)')+'</label><textarea id="note" maxlength="400" rows="2" placeholder="Fictional details only"></textarea>',btn('cancel','Cancel')+btn('confirm',confirmLabel,'',cmd==='reject'?'danger':'primary'))
+}
+function confirm(){
+ const x=here(),note=by('note').value.trim()
+ if(pending==='reject'&&!note)return error('Add the reason for declining the request.')
+ const result=Engine.step(mode,x.r,pending,ledger(),when(),note)
+ x.r.status=result.status
+ if(closed(x.r))x.r.final=x.a
+ data().log.push(result.entry);save();dismiss()
+ filter='all';term='';tab='checks';render();read(x.r.id)
+ notify(result.status==='requested'?'Budget approval requested in this demo.':finalWord(result.status))
+}
+function packet(){
+ return {version:1,items:rows.map(({r,a})=>({id:r.id,desk:mode,subject:a.title||r.subject||r.id,route:a.route,owner:a.owner,status:r.status,amountPence:a.amount??null,issue:a.summary,action:a.draft}))}
+}
+function register(){
+ const note=mode==='ops'?'<div class="reason"><div><strong>'+money(ledger().reduce((s,e)=>s+e.amount,0))+' approved in this simulation</strong><p>'+ledger().length+' approval'+(ledger().length===1?'':'s')+' recorded. No payments have been made.</p></div></div>':''
+ const entries=data().log.slice().reverse().map(e=>'<tr><td>'+esc(e.id)+'<span class="fine">'+esc(e.label)+'</span></td><td>'+esc(stateKeys[e.status]||'Added')+'<span class="fine">'+esc(e.owner)+'</span></td>'+(mode==='ops'?'<td>'+money(e.amount)+'</td>':'')+'<td>'+esc(e.note||'—')+'</td><td>'+esc(new Date(e.at).toLocaleString('en-GB'))+'</td></tr>').join('')
+ const table=entries?'<div class="tablebox"><table><thead><tr><th>Record</th><th>Activity</th>'+(mode==='ops'?'<th>Value</th>':'')+'<th>Note</th><th>Local time</th></tr></thead><tbody>'+entries+'</tbody></table></div>':'<p class="blank">No decisions yet. Review a record to add the first entry.</p>'
+ modal(d().name+' · Review log',note+table+'<p class="fine">The CSV records activity on this desk. Queue JSON exports all '+rows.length+' current records for the Excel script, including the proposed actions. Only use fictional data.</p>',(entries?btn('csv','Activity CSV','download'):'')+btn('packet','Queue JSON','download')+btn('cancel','Close','','primary'),true)
+}
+function download(name,string,mime){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([string],{type:mime}));a.download='Daybook-'+mode+'-'+name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+function csv(){
+ const cell=v=>{let t=String(v??'');if(/^[\s\u200B-\u200F\u202A-\u202E\u2060-\u206F]*[+=@'\-]/.test(t))t='[literal] '+t;return '"'+t.replace(/"/g,'""')+'"'}
+ const keys=['at','id','mode','label','po','amount','route','status','owner','note']
+ const header=['UTC time','ID','Desk','Title','PO','GBP pence','Original routing','Decision','Reviewer role','Note']
+ const table=[header,...data().log.map(e=>keys.map(k=>e[k]))]
+ download('log.csv','\uFEFF'+table.map(row=>row.map(cell).join(',')).join('\r\n'),'text/csv;charset=utf-8')
+}
+async function copy(){
+ const node=by('draftText')
+ try{await navigator.clipboard.writeText(node.textContent);notify('Copied to the clipboard.')}
+ catch{const range=document.createRange();range.selectNodeContents(node);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);notify('Text selected. Use Copy to save it.')}
+}
+const examples={
+ ops:['How much is over budget?','Which invoices are on hold?','Find duplicates','Any missing receipts?','What can I approve?','What is already approved?'],
+ support:['Which tickets need escalation?','Which tickets concern privacy?','Show captions','Which replies are ready?'],
+ editorial:['Which quotes are wrong?','What needs attention?','Which drafts are ready?','Show transport']
+}
+function askDesk(){
+ modal('Ask Daybook','<p class="muted">Search the full '+esc(d().name.toLowerCase())+' queue. Ask about a status, category or reference.</p><div class="prompt"><input class="field" id="query" maxlength="220" aria-label="Question about this desk" placeholder="Ask about these records…">'+btn('runQuery','Ask','arrow','primary')+'</div><div class="chips">'+examples[mode].map((s,i)=>'<button data-prompt="'+i+'">'+esc(s)+'</button>').join('')+'</div><div aria-live="polite" id="answer"></div><p class="fine">Read-only. A local text model selects a lookup. The results come directly from the current queue, including any copies you add.</p>', '',false)
+ by('query').focus()
+ by('query').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();runQuery()}}
+}
+function runQuery(){
+ const q=by('query').value
+ const a=Lookup.ask(mode,q,rows)
+ by('answer').innerHTML='<h3>'+esc(a.title)+'</h3><p>'+esc(a.detail)+'</p>'+a.items.map(x=>'<button class="answerRow" data-result="'+esc(x.r.id)+'"><span><strong>'+esc(x.r.id+' · '+x.a.title)+'</strong><span class="fine">'+esc(x.status)+' · '+esc(x.done?finalWord(x.r.status):x.a.summary)+'</span></span>'+svg('arrow')+'</button>').join('')+'<span class="fine">'+esc(a.method)+'</span>'
+}
+
+const commands={
+ ask:askDesk,runQuery,
+ cancel:dismiss,clear:resetView,back,copy,register,csv,packet:()=>download('queue.json',JSON.stringify(packet(),null,2),'application/json'),
+ expand:()=>{const all=[...document.querySelectorAll('.check')],open=all.some(c=>!c.open);all.forEach(c=>c.open=open);by('expand').textContent=open?'Collapse all':'Expand all'},
+ add:()=>inputDialog(false),variant:()=>inputDialog(true),example:()=>{by('raw').value=template();by('raw').focus()},create:()=>addRecord(by('raw').value),
+ correct:()=>{const x=here();addRecord('[Source]\n'+x.a.source+'\n\n[Draft]\n'+x.a.draft,x.r.id)},
+ request:()=>ask('request'),reject:()=>ask('reject'),approve:()=>ask('approve'),route:()=>ask('route'),confirm,
+ next:()=>{const x=rows.find(y=>!y.done);if(x)read(x.r.id);else register()},
+ reset:()=>{db[mode]=fresh(mode);save();dismiss();resetView();notify('Original cases restored for this desk.')}
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return
+ const {desk,case:id,tab:t,filter:f,cmd}=b.dataset
+ try{
+  if(b.dataset.prompt!==undefined){by('query').value=examples[mode][Number(b.dataset.prompt)];runQuery()}
+  else if(b.dataset.result){dismiss();filter='all';term='';selected=b.dataset.result;render();read(selected);document.querySelector('.cell.selected')?.scrollIntoView({block:'nearest'})}
+  else if(desk){mode=desk;resetView()}
+  else if(f){filter=f;term='';tab='checks';by('search').value='';metrics();list();review();by('list').scrollTop=0}
+  else if(id)read(id)
+  else if(t){tab=t;review();document.querySelector('[data-tab="'+t+'"]').focus({preventScroll:true})}
+  else if(cmd&&Object.hasOwn(commands,cmd))commands[cmd]()
+  else if(b.id==='guide')panel()
+  else if(b.id==='reset')modal('Reset this desk?','<p>This clears added examples, local decisions and notes for '+esc(d().name)+'. The other two desks are unchanged.</p>',btn('cancel','Keep changes')+btn('reset','Reset desk','','danger'))
+ }catch(errorCaught){error(errorCaught.message||'Check the input and try again.')}
+})
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!dlg.open&&document.body.classList.contains('reading'))back()})
+render()
+})()
+</script>
+</body>
+</html>

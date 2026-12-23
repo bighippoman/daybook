@@ -1,0 +1,62 @@
+{
+  "status": "pass",
+  "runtime": {
+    "n8n": "1.123.111",
+    "node": "22.22.3",
+    "database": "isolated SQLite",
+    "execution": "CLI"
+  },
+  "workflowsImported": 3,
+  "workflowsExecuted": 3,
+  "recordsVerified": 22,
+  "workflows": [
+    {
+      "desk": "ops",
+      "active": false,
+      "nodesExecuted": 5,
+      "records": 8,
+      "predictionsMatched": 8,
+      "queueRowsMatched": 8,
+      "diagnosticsMatched": 8,
+      "packetMatched": true,
+      "routes": {
+        "Check discrepancy": 2,
+        "Ready for approval": 3,
+        "Hold": 3
+      },
+      "sha256": "59266459ebd85ec4778d7337a1ee33a7c0057f3589dffedf5f167997fc808342"
+    },
+    {
+      "desk": "support",
+      "active": false,
+      "nodesExecuted": 5,
+      "records": 8,
+      "predictionsMatched": 8,
+      "queueRowsMatched": 8,
+      "diagnosticsMatched": 8,
+      "packetMatched": true,
+      "routes": {
+        "Ready for review": 4,
+        "Needs detail": 1,
+        "Escalate": 3
+      },
+      "sha256": "5f439012f6c7e93329ab34d755f85c346b889ad0608b946a70aa5e9510667a45"
+    },
+    {
+      "desk": "editorial",
+      "active": false,
+      "nodesExecuted": 5,
+      "records": 6,
+      "predictionsMatched": 6,
+      "queueRowsMatched": 6,
+      "diagnosticsMatched": 6,
+      "packetMatched": true,
+      "routes": {
+        "Hold": 2,
+        "Ready for review": 2,
+        "Check facts": 2
+      },
+      "sha256": "e66097de51cc3cfbe138107767101adce9cb4facd54962cbb40828216fb6283a"
+    }
+  ]
+}

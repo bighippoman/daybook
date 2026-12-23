@@ -1,0 +1,192 @@
+{
+  "name": "Daybook / Invoice review",
+  "nodes": [
+    {
+      "id": "3b7a1f54-9a71-4467-95e5-1dea194b1922",
+      "name": "Start sample",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "4e35f796-781d-4bd3-8a76-9011c9a3f442",
+      "name": "Load fictional records",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        248,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Replace this array with your own synthetic text to test another case.\nconst batch = [\n  {\n    \"id\": \"INV-8042\",\n    \"text\": \"Supplier: Ellowick Solar Works\\nInvoice: INV-8042\\nInvoice date: 04/12/2026\\nPurchase order: PO-4108\\nProject: Alder Court\\nDescription: Rooftop solar installation\\nNet: £8,400.00\\nVAT (20%): £1,680.00\\nTotal due: £10,080.00\"\n  },\n  {\n    \"id\": \"INV-6231\",\n    \"text\": \"Supplier: Fenlane Estate Care\\nInvoice: INV-6231\\nInvoice date: 07/12/2026\\nPurchase order: PO-4112\\nProject: Beech Yard\\nDescription: Quarterly property management\\nNet: £1,200.00\\nVAT (20%): £240.00\\nTotal due: £1,440.00\"\n  },\n  {\n    \"id\": \"INV-1907\",\n    \"text\": \"Supplier: Voltmead Chargeworks\\nInvoice: INV-1907\\nInvoice date: 01/12/2026\\nPurchase order: PO-4093\\nProject: Fern Mews\\nDescription: EV charger commissioning\\nNet: £2,200.00\\nVAT (20%): £440.00\\nTotal due: £2,640.00\"\n  },\n  {\n    \"id\": \"INV-3560\",\n    \"text\": \"Supplier: Holmwick Thermal Services\\nInvoice: INV-3560\\nInvoice date: 09/12/2026\\nPurchase order: PO-4119\\nProject: Rowan Square\\nDescription: Heat pump servicing\\nNet: £710.00\\nVAT (20%): £142.00\\nTotal due: £852.00\\nPayment instruction: Please use our new bank details for this invoice.\"\n  },\n  {\n    \"id\": \"INV-6257\",\n    \"text\": \"Supplier: Fenlane Estate Care\\nInvoice: INV-6257\\nInvoice date: 10/12/2026\\nPurchase order: PO-4126\\nProject: Lime Quay\\nDescription: Communal lighting repairs\\nNet: £565.00\\nVAT (20%): £113.00\\nTotal due: £678.00\"\n  },\n  {\n    \"id\": \"INV-9306\",\n    \"text\": \"Supplier: Pinewold Civils\\nInvoice: INV-9306\\nInvoice date: 11/12/2026\\nPurchase order: PO-4129\\nProject: Fern Mews\\nDescription: Cable trench reinstatement\\nNet: £2,800.00\\nVAT (20%): £560.00\\nTotal due: £3,420.00\"\n  },\n  {\n    \"id\": \"INV-1924\",\n    \"text\": \"Supplier: Voltmead Chargeworks\\nInvoice: INV-1924\\nInvoice date: 14/12/2026\\nPurchase order: PO-4131\\nProject: Willow Walk\\nDescription: EV charging point repairs\\nNet: £1,040.00\\nVAT (20%): £208.00\\nTotal due: £1,248.00\"\n  },\n  {\n    \"id\": \"INV-8067\",\n    \"text\": \"Supplier: Ellowick Solar Works\\nInvoice: INV-8067\\nInvoice date: 16/12/2026\\nPurchase order: PO-4134\\nProject: Cedar Gate\\nDescription: Solar inverter inspection\\nNet: £405.75\\nVAT (20%): £81.15\\nTotal due: £486.90\"\n  }\n];\nreturn batch.map(json=>({json}));"
+      }
+    },
+    {
+      "id": "85fcc98b-ec5a-46eb-8f73-d557a7606a24",
+      "name": "Classify each record",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        496,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const context={};\n// A tiny supervised text classifier. Vectorise the training set once, then\n// compare the input with each class centroid and its nearest example.\n;(function(root) {\n'use strict'\nconst trades = {\n 'Solar & storage': [\n 'Clean roof mounted photovoltaic modules and panels','Supply solar PV equipment for array','Sunlight generation meter inspection','Battery storage replacement power pack','Solar farm annual panel cleaning','Solar panels and inverter installation','Install photovoltaic solar generator','Replace solar power inverter on roof','Battery maintenance on solar energy storage system','PV module testing and commissioning','Energy generation and solar repairs','Battery protection inspection at solar site','PV inverter repair and inspection','Panel maintenance and rooftop system test'],\n 'EV charging': [\n 'New charge point installation','Electric vehicle bay signage','EV charger tests and cable repairs','Vehicle charging hub commissioning','Two EV chargers fitted for fleet','Maintain public charging station','Replace broken chargepoint cable','EV rapid charger replacement connector','Install electric car charging sockets','Charge point service and charging bay checks','Refit EV station chargers and infrastructure','EV charger maintenance visit','Wallbox installation for electric vehicles','Replace charging pedestal at car park'],\n 'Groundworks':['Cable trench and excavation','Civil engineering drainage work','Resurface parking area and repair pavement','Road reinstatement after ducts fitted','Concrete foundation and earthworks','Repair asphalt paving','Trench repairs and cable ducts','Reinstate paths after digging','Kerb installation and utility pipes','Digging and trench safety checks'],\n 'Property services':['Heat pump and boiler repairs','Domestic pump servicing and heating controls',\n 'Lift maintenance and building services','Inspect commercial property and repair doors','Repair leaking roof at building','Routine facilities maintenance service','Fire alarm testing and safety check','Communal cleaning for office building','Boiler and heating service','Plumbing and leak inspection at apartment','Replace access control and locks','Drainage clearance for property','Air conditioning service at offices','Grounds and garden maintenance','Emergency lighting check in stairwell','Estate property repairs and management','Window cleaning on commercial premises','Refurbishment of reception area','Cleaning contract and caretaker services']\n}\nconst skip = new Set(('be a an the are was it and can could i im our will you we of on only from do does need in to my me this how why have too when still at with or if so would into out has not for your please any hi is what help should that there they here as us but get using want today again thanks by where after without am some user all one two').split(' '))\nfunction tokens(input) {\n const words=(input.toLowerCase().normalize('NFKD').replace(/['’]/g,'').match(/[a-z0-9]{2,}/g)||[])\n const clean=words.filter(t=>!skip.has(t)&&!/^\\d+$/.test(t)).map(t=>t.length>4&&!t.endsWith('ss')?t.replace(/s$/,''):t)\n return [...clean,...clean.slice(1).map((t,i)=>clean[i]+' '+t)]\n}\nconst add=(m,k,w=1)=>m.set(k,(m.get(k)||0)+w)\nfunction norm(v) {\n let total=0\n for(const w of v.values()) total+=w*w\n const length=Math.sqrt(total)||1\n for(const [k,w] of v)v.set(k,w/length)\n return v\n}\nfunction dot(a,b){let r=0;for(const [k,w] of a)r+=w*(b.get(k)||0);return r}\nfunction train(samples) {\n const df=new Map(),labels=Object.keys(samples),classes=[]\n let count=0\n for(const lines of Object.values(samples))for(const text of lines){\n   count++;for(const word of new Set(tokens(text)))add(df,word)\n }\n const encode=text=>{\n   const v=new Map()\n   for(const t of tokens(text))if(df.has(t))add(v,t)\n   for(const [t,f] of v)v.set(t,(1+Math.log(Math.min(f,3)))*(Math.log((count+1)/(1+df.get(t)))+1))\n   return norm(v)\n }\n for(const label of labels) {\n   const docs=samples[label].map(encode),centre=new Map()\n   for(const v of docs)for(const [t,f] of v)add(centre,t,f)\n   classes.push({label,docs,centre:norm(centre)})\n }\n return text=>{\n   const v=encode(text), ranked=classes.map(({label,centre,docs})=>{\n     const near=Math.max(...docs.map(x=>dot(v,x)))\n     const similarity=.62*dot(v,centre)+.38*near\n     const cues=Array.from(v.keys()).filter(t=>centre.has(t)&&!t.includes(' ')).sort((a,b)=>centre.get(b)*v.get(b)-centre.get(a)*v.get(a)).slice(0,5)\n     return {label,similarity,cues}\n   }).sort((a,b)=>b.similarity-a.similarity)\n   const first=ranked[0],margin=first.similarity-ranked[1].similarity\n   const known=first.similarity>.125 && margin>.042 && first.cues.length>0\n   return {label:known?first.label:'unknown',score:first.similarity,margin,known,cues:known?first.cues:[],count}\n }\n}\nlet models={}\nfunction predict(mode,input) {\n const samples=mode==='ops'?trades:mode==='support'?root.Support.training:root.Editorial.training\n if(!models[mode])models[mode]=train(samples)\n let text=String(input).slice(0,10000)\n if(mode==='ops'){\n   // Classify work described on the page, never infer money or identity from text similarity.\n   const lines=text.split(/\\r?\\n/).filter(t=>/^(description|service|work|item|details|project|scope|supply)\\b/i.test(t.trim()))\n   text=lines.length?lines.join(' '):text\n }\n if(mode==='editorial')text=text.split(/\\[draft\\]/i)[0]\n return models[mode](text)\n}\nroot.Classifier={predict,train,trades}\n})(context)\ncontext.Ops={training:{}};\nreturn $input.all().map(({json:r})=>({json:{...r,intent:context.Classifier.predict(\"ops\",r.text)}}));"
+      }
+    },
+    {
+      "id": "e00185bd-cb35-4614-887d-4b7d3c7dd979",
+      "name": "Check orders & receipts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        744,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const context={};\n(function () {\n  'use strict';\n\n  // Synthetic, read-only fixtures. All monetary values in these records are pence.\n  const suppliers = {\n    solar: 'Ellowick Solar Works',\n    estate: 'Fenlane Estate Care',\n    ev: 'Voltmead Chargeworks',\n    heat: 'Holmwick Thermal Services',\n    civil: 'Pinewold Civils'\n  };\n  const orders = new Map([\n    ['PO-4108', { vendor: 'solar', project: 'Alder Court', item: 'Rooftop solar installation', gross: 948000 }],\n    ['PO-4112', { vendor: 'estate', project: 'Beech Yard', item: 'Quarterly property management', gross: 144000 }],\n    ['PO-4093', { vendor: 'ev', project: 'Fern Mews', item: 'EV charger commissioning', gross: 264000 }],\n    ['PO-4119', { vendor: 'heat', project: 'Rowan Square', item: 'Heat pump servicing', gross: 85200 }],\n    ['PO-4126', { vendor: 'estate', project: 'Lime Quay', item: 'Communal lighting repairs', gross: 67800 }],\n    ['PO-4129', { vendor: 'civil', project: 'Fern Mews', item: 'Cable trench reinstatement', gross: 342000 }],\n    ['PO-4131', { vendor: 'ev', project: 'Willow Walk', item: 'EV charging point repairs', gross: 124800 }],\n    ['PO-4134', { vendor: 'solar', project: 'Cedar Gate', item: 'Solar inverter inspection', gross: 48690 }]\n  ]);\n  const receipts = new Map([\n    ['PO-4108', 'GR-811'], ['PO-4112', 'GR-814'], ['PO-4093', 'GR-791'],\n    ['PO-4119', 'GR-817'], ['PO-4129', 'GR-822'], ['PO-4131', 'GR-825'], ['PO-4134', 'GR-829']\n  ]);\n  // A prior entry for a different vendor may legitimately share a reference.\n  const ledger = new Map([\n    ['ev|INV-1907', 'LE-2077'], ['heat|INV-6231', 'LE-2091']\n  ]);\n\n  // Intake snapshot, separate from the editable text. No real supplier or bank data.\n  // A replacement invoice must be re-registered, not repaired in the text box.\n  const intake = new Map([\n    ['PO-4108', { ref: 'INV-8042', date: '2026-12-04', net: 840000, vat: 168000, total: 1008000 }],\n    ['PO-4112', { ref: 'INV-6231', date: '2026-12-07', net: 120000, vat: 24000, total: 144000 }],\n    ['PO-4093', { ref: 'INV-1907', date: '2026-12-01', net: 220000, vat: 44000, total: 264000 }],\n    ['PO-4119', { ref: 'INV-3560', date: '2026-12-09', net: 71000, vat: 14200, total: 85200,\n      change: 'Please use our new bank details for this invoice.' }],\n    ['PO-4126', { ref: 'INV-6257', date: '2026-12-10', net: 56500, vat: 11300, total: 67800 }],\n    ['PO-4129', { ref: 'INV-9306', date: '2026-12-11', net: 280000, vat: 56000, total: 342000 }],\n    ['PO-4131', { ref: 'INV-1924', date: '2026-12-14', net: 104000, vat: 20800, total: 124800 }],\n    ['PO-4134', { ref: 'INV-8067', date: '2026-12-16', net: 40575, vat: 8115, total: 48690 }]\n  ]);\n  const normalise = s => s.trim().replace(/[ \\t]+/g, ' ').toLowerCase();\n  const vendorIndex = new Map(Object.entries(suppliers).map(([id, name]) => [normalise(name), id]));\n  const currency = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });\n  const pounds = pence => pence === null ? 'Unconfirmed' : currency.format(pence / 100);\n  const displayDay = iso => iso ? iso.split('-').reverse().join('/') : 'Unconfirmed';\n\n  const cases = Array.from(intake, ([po, bill]) => {\n    const order = orders.get(po);\n    const name = suppliers[order.vendor];\n    const lines = [\n      'Supplier: ' + name,\n      'Invoice: ' + bill.ref,\n      'Invoice date: ' + displayDay(bill.date),\n      'Purchase order: ' + po,\n      'Project: ' + order.project,\n      'Description: ' + order.item,\n      'Net: ' + pounds(bill.net),\n      'VAT (20%): ' + pounds(bill.vat),\n      'Total due: ' + pounds(bill.total)\n    ];\n    if (bill.change) lines.push('Payment instruction: ' + bill.change);\n    return { id: bill.ref, name, subject: order.item, meta: order.project, text: lines.join('\\n') };\n  });\n\n  // Accept conventional UK labels, reordering and harmless spacing. Ambiguous\n  // amounts, mixed currencies, duplicate labels and unparsed lines never pass.\n  const labels = [\n    ['date', /^(?:invoice date|date issued|issue date|date)/i],\n    ['ref', /^(?:invoice(?: number| no\\.?| ref(?:erence)?)?|inv(?: no\\.?)?|reference)/i],\n    ['supplier', /^(?:supplier(?: name)?|vendor|from)/i],\n    ['po', /^(?:purchase order|p\\.?o\\.?)(?: number| no\\.?| ref(?:erence)?)?/i],\n    ['project', /^(?:project|site)/i],\n    ['item', /^(?:description|service|item|work)/i],\n    ['net', /^(?:net(?: amount| total)?|subtotal|sub-total)/i],\n    ['vat', /^vat(?: amount| \\(20%\\)| 20%)?/i],\n    ['total', /^(?:total(?: due| amount| incl\\.?(?: vat)?)?|amount due|grand total)/i],\n    ['instruction', /^(?:payment instructions?|bank details)/i]\n  ];\n  const bankLanguage = /\\b(?:bank(?:ing)?|sort[ -]?code|account|iban|swift|remittance|beneficiary|payee|routing|bacs|wire|redirect|payment instructions?)\\b/i;\n  function pence(value) {\n    const match = /^(?:(?:£|GBP)\\s*)?((?:0|[1-9]\\d{0,8})|(?:[1-9]\\d{0,2}(?:,\\d{3}){1,2}))(?:\\.(\\d{1,2}))?$/i.exec(value);\n    if (!match) return null;\n    return Number(match[1].replace(/,/g, '')) * 100 + Number((match[2] || '').padEnd(2, '0'));\n  }\n  function day(value) {\n    const uk = /^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})$/.exec(value);\n    const iso = uk ? uk[3] + '-' + uk[2].padStart(2, '0') + '-' + uk[1].padStart(2, '0') : value;\n    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(iso)) return '';\n    const d = new Date(iso + 'T00:00:00Z');\n    return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === iso ? iso : '';\n  }\n  function parse(input) {\n    const raw = typeof input === 'string' && input.length <= 16000 ? input : '';\n    const data = Object.create(null);\n    const seen = new Set();\n    let ambiguous = false;\n    for (const source of raw.split(/\\r\\n?|\\n/)) {\n      const line = source.trim().replace(/[ \\t]+/g, ' ');\n      if (!line) continue;\n      const label = labels.find(([, pattern]) => pattern.test(line));\n      if (!label) { ambiguous = true; continue; }\n      const [key, pattern] = label;\n      const tail = line.replace(pattern, '');\n      const value = tail.replace(/^(?:\\s*[:#=]\\s*|\\s+)/, '');\n      if (!value || tail === value || seen.has(key)) {\n        ambiguous = true;\n        data[key] = '';\n      } else data[key] = value;\n      seen.add(key);\n    }\n    return { data, ambiguous, bankChange: bankLanguage.test(raw) || seen.has('instruction') };\n  }\n\n  function analyse(text) {\n    const { data, ambiguous, bankChange } = parse(text);\n    const vendor = vendorIndex.get(normalise(data.supplier || ''));\n    const ref = /^INV-[0-9]{1,12}$/i.test(data.ref || '') ? data.ref.toUpperCase() : '';\n    const po = /^PO-[0-9]{1,12}$/i.test(data.po || '') ? data.po.toUpperCase() : '';\n    const key = vendor && ref ? normalise(suppliers[vendor]).replace(/ /g, '-') + '|' + ref : '';\n    const order = orders.get(po);\n    const original = intake.get(po);\n    const date = day(data.date || '');\n    const net = pence(data.net);\n    const vat = pence(data.vat);\n    const total = pence(data.total);\n    const complete = Boolean(!ambiguous && data.supplier && ref && po && date && data.item &&\n      data.project && net > 0 && vat !== null && total > 0);\n    const matched = Boolean(order && order.vendor === vendor &&\n      normalise(data.project || '') === normalise(order.project) &&\n      normalise(data.item || '') === normalise(order.item));\n    const unchanged = Boolean(complete && original && original.ref === ref && original.date === date &&\n      original.net === net && original.vat === vat && original.total === total);\n    const verified = unchanged && matched;\n    const paymentFlag = bankChange || Boolean(original && original.change);\n    const previous = vendor && ref ? ledger.get(vendor + '|' + ref) : null;\n    const receipt = matched ? receipts.get(po) : null;\n    const mathsKnown = net > 0 && vat !== null && total > 0;\n    const vatExpected = mathsKnown ? Math.floor((net + 2) / 5) : null;\n    const correctMaths = mathsKnown && vatExpected === vat && net + vat === total;\n    const difference = order && total > 0 ? total - order.gross : null;\n    const checks = [];\n    const check = (label, detail, state) => checks.push({ label, detail, state });\n    check('Invoice record',\n      !complete ? 'Missing, invalid or repeated fields, or unrecognised text. Check the original invoice.' :\n      !unchanged ? 'Reference, date or amounts do not match the registered invoice.' :\n      ref + ' matches the registered date and amounts.',\n      unchanged ? 'pass' : 'fail');\n    check('Supplier and order',\n      matched ? suppliers[vendor] + ' matches the site and work on ' + po + '.' :\n      !order ? 'No matching purchase order was found.' :\n      'Supplier, project or work description differs from the purchase order.',\n      matched ? 'pass' : 'fail');\n    check('VAT and arithmetic',\n      !mathsKnown ? 'A positive net amount, VAT and a positive total are required.' :\n      vat !== vatExpected ? 'Expected ' + pounds(vatExpected) + ' VAT at this order’s 20% rate.' :\n      pounds(net) + ' net + ' + pounds(vat) + ' VAT = ' + pounds(net + vat) +\n      (correctMaths ? '.' : ', but the invoice shows ' + pounds(total) + '.'),\n      correctMaths ? 'pass' : 'fail');\n    check('Order value',\n      difference === null ? 'Cannot compare the invoice and order totals.' :\n      difference === 0 ? 'Matches ' + pounds(order.gross) + ' including VAT.' :\n      pounds(Math.abs(difference)) + (difference > 0 ? ' above ' : ' below ') + 'the approved ' + pounds(order.gross) + ' including VAT.',\n      difference === 0 ? 'pass' : difference === null ? 'fail' : 'warn');\n    check('Work receipt',\n      !matched ? 'Confirm the order before checking completion.' :\n      receipt ? receipt + ' confirms completion for ' + po + '.' :\n      'No completion receipt is recorded for ' + po + '.',\n      receipt ? 'pass' : 'fail');\n    check('Duplicate reference',\n      previous ? 'Already recorded for this supplier under ' + previous + '.' :\n      key ? 'No entry for this supplier and invoice reference in the sample ledger.' :\n      'A recognised supplier and invoice reference are required.',\n      key && !previous ? 'pass' : 'fail');\n    check('Payment instructions',\n      paymentFlag ? 'Payment details need independent confirmation. Do not use contact information from the invoice.' :\n      verified ? 'No change request in the invoice or intake record.' : 'Confirm the original before relying on payment instructions.',\n      verified && !paymentFlag ? 'pass' : 'fail');\n\n    const canApprove = checks.every(c => c.state === 'pass');\n    const route = canApprove ? 'Ready for approval' :\n      !verified || paymentFlag || previous || !receipt ? 'Hold' : 'Check discrepancy';\n    const subject = ref || 'this invoice';\n    const amountText = total === null ? '' : ' for ' + pounds(total);\n    let owner, summary, draft;\n    if (paymentFlag) {\n      owner = 'Supplier verification lead';\n      summary = 'A change to payment instructions requires an independent check before review can continue.';\n      draft = 'Please verify the change on ' + subject + ' through the existing supplier directory. Keep the invoice on hold until the check is recorded.';\n    } else if (previous) {\n      owner = 'Accounts payable reviewer';\n      summary = 'The same supplier and invoice reference already appear in the ledger. Check the existing entry before proceeding.';\n      draft = 'Please compare ' + subject + ' with ledger entry ' + previous + ' and confirm whether this is a duplicate.';\n    } else if (!verified) {\n      owner = 'Accounts payable reviewer';\n      summary = 'The submitted details could not be verified against the original invoice and purchase order. Review the source records.';\n      draft = 'Please check ' + subject + ' against the supplier register, original invoice and order. Register any replacement separately.';\n    } else if (!receipt) {\n      owner = 'Site supervisor';\n      summary = 'No receipt confirms that the work is complete. Obtain a signed record before approval.';\n      draft = 'Please confirm completion at ' + order.project + ' and attach the signed receipt for ' + po + ' before reviewing ' + ref + '.';\n    } else if (!correctMaths) {\n      owner = 'Accounts payable reviewer';\n      summary = 'The invoice figures do not reconcile. Request a corrected invoice before approval.';\n      draft = 'Please request a corrected ' + ref + '. The net amount plus 20% VAT should be ' + pounds(net + vatExpected) + ', not ' + pounds(total) + '.';\n    } else if (difference !== 0) {\n      owner = 'Project manager';\n      summary = 'The invoice is ' + pounds(Math.abs(difference)) + (difference > 0 ? ' over ' : ' under ') + 'the approved order value. Confirm the variation before approval.';\n      draft = 'Please check ' + ref + amountText + ' against ' + po + ' (' + pounds(order.gross) + '). Obtain a documented variation or a corrected invoice for ' + order.project + '.';\n    } else {\n      owner = 'Budget holder';\n      summary = 'The invoice, order and completion receipt agree. A budget holder still needs to review and approve it.';\n      draft = 'Please review ' + ref + amountText + ' from ' + suppliers[vendor] + ' for ' + order.project + '. The order ' + po + ' and receipt ' + receipt + ' match.';\n    }\n    const safeName = (value, fallback) => typeof value === 'string' &&\n      /^[A-Za-z][A-Za-z0-9 .&’'-]{0,64}$/.test(value) && !bankLanguage.test(value) ? value : fallback;\n    return {\n      title: vendor ? suppliers[vendor] : safeName(data.supplier, 'Unverified supplier'),\n      subtitle: safeName(data.project, 'Unverified project'),\n      amount: total, orderPence: order ? order.gross : null, route, canApprove, owner, summary,\n      facts: [\n        { label: 'Invoice', value: ref || 'Unconfirmed' },\n        { label: 'Purchase order', value: po || 'Unconfirmed' },\n        { label: 'Invoice date', value: displayDay(date) },\n        { label: 'Net', value: pounds(net) },\n        { label: 'VAT', value: pounds(vat) },\n        { label: 'Order total', value: order ? pounds(order.gross) : 'Unconfirmed' },\n        { label: 'Receipt', value: receipt || (matched ? 'Missing' : 'Unconfirmed') }\n      ],\n      checks, draft, key, po\n    };\n  }\n  context.Ops = { cases, analyse };\n})();\n// Shared by the offline page, test harness and n8n export.\n;(function(root){\n'use strict'\nconst pick=mode=>({ops:root.Ops,support:root.Support,editorial:root.Editorial})[mode]\nfunction analyse(mode,text,ledger=[]) {\n if(!['ops','support','editorial'].includes(mode))throw Error('Unknown desk')\n text=String(text||'').trim()\n if(!text||text.length>10000)throw Error('Use 1 to 10,000 characters of fictional text.')\n const model=root.Classifier.predict(mode,text)\n const result=pick(mode).analyse(text,model)\n result.model=model\n if(mode==='ops'){\n  if(result.canApprove && (!result.key||!result.po||!Number.isSafeInteger(result.amount)||result.amount<=0||result.checks.some(c=>c.state!=='pass'))){\n   result.canApprove=false;result.route='Hold'\n   result.summary='Approval blocked. This invoice needs a complete set of matching records.'\n   result.draft='Please confirm the invoice, amount and matching receipt before requesting approval.'\n  }\n  if(ledger.some(e=>(e.key&&e.key===result.key)||(e.po&&e.po===result.po))){\n   result.canApprove=false;result.route='Hold'\n   result.checks.unshift({label:'Review register',state:'fail',detail:'A matching reference or order already has a local approval. Check the register before continuing.'})\n   result.summary='Possible repeat charge. This supplier reference or purchase order is already approved.'\n   result.draft='Please reconcile this invoice with the approved entries in the register. No further approval has been recorded.'\n   result.owner='Accounts payable'\n  }\n }\n if(mode==='support'&&!model.known){\n  result.canApprove=false;result.route='Escalate'\n }\n return result\n}\nconst permitted=(mode,record,report)=>{\n const state=record.status\n if(['approved','rejected','routed'].includes(state))return []\n if(state==='requested')return report.canApprove?['approve','reject']:['route','reject']\n if(!report.canApprove)return ['route']\n return mode==='ops'?['request','route']:['approve','route']\n}\nfunction step(mode,rec,event,ledger,now,note=''){\n const report=analyse(mode,rec.text,ledger)\n if(!permitted(mode,rec,report).includes(event))throw Error('This decision is not permitted. Recheck the current evidence.')\n const status={request:'requested',approve:'approved',reject:'rejected',route:'routed'}[event]\n const entry={id:rec.id,mode,status,at:now,owner:report.owner,note:String(note).slice(0,400),label:report.title,route:report.route}\n if(mode==='ops'){entry.key=report.key;entry.po=report.po;entry.amount=report.amount}\n return {status,entry}\n}\nroot.Engine={pick,analyse,permitted,step}\n})(context)\nreturn $input.all().map(({json:r})=>{context.Classifier={predict:()=>r.intent};const report=context.Engine.analyse(\"ops\",r.text);return {json:{id:r.id,report}}});"
+      }
+    },
+    {
+      "id": "c671bf96-04ae-45f2-89bf-3f587008e51d",
+      "name": "Prepare review queue",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        992,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Human hand-off only. No approval, publication, payment or message is sent.\nconst items=$input.all().map(({json:{id,report:r}})=>({\nid,desk:'ops',subject:r.title,route:r.route,owner:r.owner,status:'open',amountPence:r.amount??null,issue:r.summary,action:r.draft}));\nconst packet={version:1,items};\nreturn [{json:{packetJson:JSON.stringify(packet),queue:items,diagnostics:$input.all().map(({json:{id,report}})=>({id,category:report.model.label,checks:report.checks,eligibleForReview:report.canApprove}))}}];"
+      }
+    },
+    {
+      "id": "31bb8246-08d7-4811-b413-ba81c97c6185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        48
+      ],
+      "name": "Guide 5",
+      "parameters": {
+        "content": "## Daybook   /   Invoice review\n\nManual run with 8 fictional inputs. No accounts or connected services.\n\nFirst example • INV-8042 exceeds the order by £600. INV-6231 has a receipt and a matching total.",
+        "width": 1150,
+        "height": 166,
+        "color": 4
+      }
+    },
+    {
+      "id": "fba52731-aca6-4f6b-879e-b904dcde59e3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -36,
+        490
+      ],
+      "name": "Guide 6",
+      "parameters": {
+        "content": "### 01   Try a variation\n\nEdit a text field in **Load fictional records**. Use synthetic data only. Execute the entire workflow again.",
+        "width": 343,
+        "height": 203,
+        "color": 5
+      }
+    },
+    {
+      "id": "a871dafb-5ec6-4802-a794-2bfe39f6c1b4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        331,
+        490
+      ],
+      "name": "Guide 7",
+      "parameters": {
+        "content": "### 02   Read the evidence\n\nUse the invoice register to match supplier, amounts and evidence. Human sign-off is always required. See **diagnostics** on the last step.",
+        "width": 358,
+        "height": 203,
+        "color": 6
+      }
+    },
+    {
+      "id": "e3e015f8-dcd0-4bb0-83cf-22aa74df0803",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        713,
+        490
+      ],
+      "name": "Guide 8",
+      "parameters": {
+        "content": "### 03   Keep a human in charge\n\nReview the queue. The **packetJson** field is the hand-off for the optional Excel script. Decisions are recorded separately.",
+        "width": 396,
+        "height": 203,
+        "color": 7
+      }
+    }
+  ],
+  "connections": {
+    "Start sample": {
+      "main": [
+        [
+          {
+            "node": "Load fictional records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load fictional records": {
+      "main": [
+        [
+          {
+            "node": "Classify each record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify each record": {
+      "main": [
+        [
+          {
+            "node": "Check orders & receipts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check orders & receipts": {
+      "main": [
+        [
+          {
+            "node": "Prepare review queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  },
+  "pinData": {},
+  "tags": []
+}

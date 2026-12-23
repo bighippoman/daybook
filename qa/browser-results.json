@@ -1,0 +1,17 @@
+{
+  "scenarios": "Initial synthetic data, in-tab review, form validation, export, mobile and desktop",
+  "browser": "Chromium",
+  "checks": 81,
+  "pageErrors": [],
+  "widths": [
+    1420,
+    1280,
+    1024,
+    800,
+    760,
+    390,
+    320
+  ],
+  "offline": "Loaded HTML response as a data URL with browser networking disabled. Eight invoices loaded. The read-only excess lookup returned \u00a3600.00.",
+  "downloads": "CSV formula-like test note escaped. Queue JSON returned eight items."
+}
